@@ -237,6 +237,15 @@ async function suite(browser, width, height, ids) {
       assert.doesNotMatch(first, /E1|scripted|dispatch|manual review|reset/i);
       assert.equal(await page.locator('button.primary:visible').count(), 1);
       assert.equal(await available('scenario'), false);
+      const start = await control('try').boundingBox();
+      assert.equal(await page.locator('#steps li:visible').count(), 3, 'Show the workflow before asking for a click');
+      assert.equal(await page.locator('a[href]:visible').count(), 0, 'No broken navigation in the offline file');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
+      const theme = await control('theme-toggle').getAttribute('aria-pressed');
+      await page.keyboard.press('Enter');
+      assert.notEqual(await control('theme-toggle').getAttribute('aria-pressed'), theme);
+      await page.keyboard.press('Enter');
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'try');
       const visible = async id => {
@@ -253,6 +262,10 @@ async function suite(browser, width, height, ids) {
         assert.deepEqual([m.state, m.tasks, m.attempts, m.running], [name, '1', String(attempts), 'false']);
         assert.deepEqual(m.clipped, []);
         await visible('try');
+        if (width >= 960) {
+          const box = await control('try').boundingBox();
+          assert(Math.abs(box.y - start.y) < 3, `Action moved by ${box.y - start.y}px in ${name}`);
+        }
       };
       await state('awaiting_review', 0);
       assert.match(await control('why').innerText(), /callback list/i);
@@ -274,6 +287,7 @@ async function suite(browser, width, height, ids) {
       await press('watch');
       await press('watch');
       assert.equal(await control('watch').innerText(), 'Resume');
+      assert(await available('again'), 'A paused demo must have a way to start over');
       assert.match(await control('why').innerText(), /front desk.{1,3} callback list/i);
       assert.match(await steps.nth(0).innerText(), /repair quote/i);
       await visible('why');
@@ -304,9 +318,24 @@ async function suite(browser, width, height, ids) {
       assert(await available('watch'));
     }, true);
     if (process.argv.includes('--first')) return;
+    await test('switching to the desk does not give the visitor credit for a scripted approval', async () => {
+      await press('try');
+      await press('explore');
+      await press('step');
+      await check('approved', 1, 0, 'replay');
+      assert.match(await control('timeline').innerText(), /approved \(scripted\)/i);
+      await press('back');
+      await press('try');
+      await press('try');
+      await press('explore');
+      await check('approved', 1, 0, 'replay');
+      assert.match(await control('timeline').innerText(), /approved by you/i);
+      assert.doesNotMatch(await control('status').innerText(), /scripted/i);
+    }, true);
     await test('initial', async () => {
       const picker = page.locator('select#scenario');
       assert.equal(await picker.inputValue(), '7');
+      assert(!await picker.locator('option').evaluateAll(opts => opts.some(o => /^\d/.test(o.label))), 'Use readable case names, not internal IDs');
       const values = await picker.locator('option').evaluateAll(opts => opts.map(o => Number(o.value)));
       assert.deepEqual(values.slice(0, 3), [7, 2, 11]);
       assert.deepEqual(values.sort((a,b) => a-b), cases.map(c => c.id).sort((a,b) => a-b));

@@ -10,54 +10,56 @@
 </head>
 <body>
   <header>
-    <div class="width mast">
-      <div class="brand">
-        <span class="wordmark">Lorenz Espinosa</span>
-        <span class="project">Missed Call Rescue</span>
-      </div>
-      <p>Offline demo<span class="separator"> · </span><span>Fictional calls</span></p>
-    </div>
+    <nav class="width mast" aria-label="Portfolio">
+      <a class="wordmark" href="/">Lorenz Espinosa</a>
+      <a id="projects" href="/projects/">All projects</a>
+      <a class="contact" href="/#contact">Let’s talk</a>
+      <button id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true">
+          <path d="M21 14A9 9 0 0 1 10 3 9 9 0 1 0 21 14Z"/>
+          <path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+        </svg>
+      </button>
+    </nav>
   </header>
   <main class="width" data-mode="replay" data-running="false" data-state="idle" data-tasks="0" data-attempts="0">
-    <noscript>Turn on JavaScript to replay the fictional calls. Nothing is sent.</noscript>
-    <section class="sheet" id="story" aria-labelledby="headline" hidden>
+    <noscript>A missed call creates a callback task. If the caller books, the shop cancels the text. Turn on JavaScript to try the demo.</noscript>
+    <section id="story" aria-labelledby="headline" hidden>
       <div class="scene">
-        <p class="call">Repair shop <span> / </span> Front desk</p>
-        <h1 id="headline"></h1>
+        <p class="call">Missed Call Rescue</p>
+        <h1 id="headline"><span id="title"></span> <span id="accent"></span></h1>
         <p id="why"></p>
       </div>
       <div id="ticket">
         <div id="ring" aria-hidden="true">
-          <svg viewBox="0 0 420 244" fill="none">
+          <svg viewBox="0 0 440 212" fill="none">
             <defs>
-              <linearGradient id="rim"><stop stop-color="#555"/><stop offset=".1" stop-color="#ffefe5"/><stop offset=".3" stop-color="#998e8b"/><stop offset=".86" stop-color="#eed9cc"/><stop offset="1" stop-color="#666"/></linearGradient>
-              <linearGradient id="screen" x2=".4" y2="1"><stop stop-color="#19161a"/><stop offset="1" stop-color="#731534"/></linearGradient>
+              <linearGradient id="glaze" x2=".35" y2="1"><stop stop-color="#ffba9e"/><stop offset=".55" stop-color="#ff476d"/><stop offset="1" stop-color="#d2073e"/></linearGradient>
+              <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#efe5eb"/></linearGradient>
+              <rect id="tile" width="148" height="148" rx="39"/>
             </defs>
-            <g transform="rotate(11 214 108)">
-              <rect x="93" y="19" width="252" height="420" rx="42" fill="#111" stroke="url(#rim)" stroke-width="6"/>
-              <rect x="103" y="28" width="232" height="405" rx="34" fill="url(#screen)"/>
-              <rect x="185" y="35" width="70" height="17" rx="9" fill="#060505"/>
-              <circle cx="165" cy="78" r="6" fill="#ff5677"/>
-              <text x="180" y="84" fill="white" font-size="18">Missed call</text>
-              <path id="handset" stroke="#ff6382" stroke-width="4" stroke-linecap="round" d="M130 128h9l5-12 7 25 7-36 7 53 7-68 7 57 7-37 6 25 8-13 6 15 8-37 7 42 7-31 7 40 7-46 7 31 7-13 6 16 7-22 7 18 6-14 5 7h20"/>
+            <ellipse cx="220" cy="112" rx="206" ry="48" transform="rotate(-14 220 112)" stroke="var(--mark)"/>
+            <circle cx="384" cy="44" r="11" fill="url(#glaze)"/>
+            <circle cx="51" cy="177" r="7" fill="url(#glaze)"/>
+            <g transform="translate(79 33) rotate(-12 74 74)">
+              <use href="#tile" y="10" fill="#990934"/>
+              <use href="#tile" y="5" fill="#d9214e"/>
+              <use href="#tile" fill="url(#glaze)" stroke="url(#glass)" stroke-width="2"/>
+              <path fill="white" d="M33 47q0-13 21-13 5 0 7 6l6 19q1 4-4 8l-6 5q7 14 21 21l7-8q3-4 9-2l17 6q6 2 4 10-3 16-15 16C66 114 33 81 33 47Z"/>
+              <path stroke="white" stroke-linecap="round" stroke-width="6" d="M86 40q18 4 22 22M84 55l8 8"/>
             </g>
-            <rect x="62" y="168" width="296" height="63" rx="18" fill="white"/>
-            <circle cx="96" cy="199" r="19" fill="#e32e57"/>
-            <path d="M88 200l6 6 11-14" stroke="white" stroke-width="4"/>
-            <text x="128" y="196" font-weight="600" font-size="17" fill="#18171b">Call back for a quote</text>
-            <text x="128" y="217" font-size="15" fill="#525c65">Assigned to the front desk</text>
+            <g transform="translate(11 4) rotate(9 282 137)">
+              <rect x="193" y="100" width="178" height="84" rx="23" fill="#a898a0"/>
+              <rect x="193" y="94" width="178" height="84" rx="23" fill="url(#glass)"/>
+              <path id="wave" stroke="#d21c4c" stroke-linecap="round" stroke-width="7" stroke-linejoin="round" d="M218 133v6m10-12v18m10-24v30m10-40v50m10-38v26m10-20v14m10-18v22m10-30v38m10-43v48m10-37v26m10-18v10m10-19v28m10-23v18m10-12v6"/>
+            </g>
           </svg>
         </div>
         <div class="message">
           <strong id="caption"></strong>
           <p id="example"></p>
         </div>
-        <ol id="steps" hidden>
-          <li>Save the callback</li>
-          <li>Review the draft</li>
-          <li>Check the calendar</li>
-        </ol>
-        <p id="proof"></p>
+        <p id="proof" hidden></p>
       </div>
       <div class="actions">
         <button class="primary" id="try" type="button">Try it yourself</button>
@@ -65,10 +67,18 @@
         <button id="watch" type="button">Watch demo</button>
         <button id="again" type="button" hidden>Start over</button>
       </div>
+      <ol id="steps" aria-label="Callback progress">
+        <li>Save one callback</li>
+        <li>Review the text</li>
+        <li>Check for a booking</li>
+      </ol>
     </section>
-    <button type="button" id="explore" hidden>Explore all scenarios</button>
     <div id="desk" hidden>
-    <button type="button" id="back">Back to the guided demo</button>
+    <button type="button" id="back">← Back to the guided demo</button>
+    <div class="desk-head">
+      <h2 class="desk-title">Callback desk<span>.</span></h2>
+      <p>Offline demo · Fictional calls</p>
+    </div>
     <section aria-label="Case controls" class="strip">
       <div class="controls">
         <label for="scenario">Case</label>
@@ -99,7 +109,7 @@
         <div class="row identity">
           <span class="serial" aria-label="Call E1">E1</span>
           <div>
-              <h2 id="job">Repair quote</h2>
+            <h2 id="job">Repair quote</h2>
             <p class="owner">Owner: <strong id="owner">Front desk</strong></p>
           </div>
         </div>
@@ -168,8 +178,9 @@
     </div>
     </div>
     <p class="sr" id="announce" role="status" aria-atomic="true"></p>
-    <footer>No real texts are sent. <a id="projects" href="/projects/">All projects →</a>
-      <button id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">Dark theme</button>
+    <footer>
+      <button type="button" id="explore" hidden>Explore all 12 scenarios →</button>
+      <p>Fictional calls. No real texts are sent.</p>
     </footer>
   </main>
   <script type="application/json" id="cases">{{cases}}</script>
@@ -183,7 +194,10 @@
     }
     setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
     theme.onclick = () => setTheme(theme.getAttribute('aria-pressed') !== 'true');
-    if (location.protocol === 'file:') document.getElementById('projects').hidden = true;
+    if (location.protocol === 'file:') {
+      document.querySelector('.wordmark').removeAttribute('href');
+      document.querySelectorAll('nav a[href]').forEach(link => link.hidden = true);
+    }
   </script>
 </body>
 </html>

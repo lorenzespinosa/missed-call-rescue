@@ -71,18 +71,19 @@ function mountDesk() {
     4: ['Declined draft', 'What happens to the callback task if the reviewer declines the text?'],
     5: ['Unknown permission', 'Can the desk prepare a text without a record of permission?'],
     6: ['Opt-out', 'The caller replies STOP after approval. Which instruction takes priority?'],
-    7: ['Booking', 'The phone reports E1 twice. Should the desk still text if the caller books after approval?'],
+    7: ['Caller books online', 'The same call comes in twice. If the caller books online, should the shop still text them?'],
     8: ['Staff reply', 'A staff member replies before dispatch. Who owns the follow-up?'],
     9: ['Edited text', 'If a reviewer edits an approved text, which revision can go out?'],
     10: ['Failed save', 'The first save stops before writing. How many tasks will the retry create?'],
     11: ['Lost receipt', 'What can the desk verify if the mock receipt never arrives?'],
     12: ['Overnight opt-out', 'The caller opts out overnight. What happens when the office opens?']
   };
-  for (const {id} of cases) el('scenario').add(new Option(`${id} · ${briefs[id][0]}`, id));
+  for (const {id} of cases) el('scenario').add(new Option(briefs[id][0], id));
   let scenario = cases[0];
   let desk = createDesk(Rescue, scenario.events);
   const template = Rescue.run(['call']).draft;
   const steps = Array.from(el('steps').children);
+  const wave = el('wave').getAttribute('d');
   const prompts = steps.map(step => step.textContent);
   let timer = null;
   let guided = true;
@@ -101,7 +102,7 @@ function mountDesk() {
         if (!r.draft.trim()) return ['Add text before approval.', 'The draft is empty. Enter a message or decline it.', 'caution'];
         return ['Waiting for approval.', r.revision > 1 ? 'Text changed. Approve the new version.' :
           manual ? 'Edit the text if needed, then approve or decline it.' : 'The front desk needs to review this draft.'];
-      case 'approved': return [manual ? 'Ready for dispatch.' : 'Scripted approval recorded.',
+      case 'approved': return [manual ? 'Ready for dispatch.' : handsOn ? 'You approved this draft.' : 'Scripted approval recorded.',
         `Revision ${r.approved_revision} is queued. No text attempted yet.`];
       case 'booked': return ['Booked. No text needed.', r.revision
         ? 'The caller booked before dispatch. The desk cancelled the follow-up.'
@@ -122,7 +123,7 @@ function mountDesk() {
 
   function activity(r, manual) {
     show('empty', !r.timeline.length);
-    text('guidance', 'Replay the case to trace each decision. New manual review starts over at the first call.');
+    text('guidance', 'Replay the case to see each decision here. For a hands-on run, choose New manual review.');
     const entries = r.timeline.map(({title, detail, event}, i) => {
       const row = document.createElement('li');
       const number = document.createElement('span');
@@ -213,50 +214,52 @@ function mountDesk() {
 
   function explain(r) {
     switch (r.state) {
-      case 'idle': return ['You missed a call. Now what?', 'Your team gets a reminder to call back and a text to review. If the caller books first, the text is cancelled.'];
-      case 'awaiting_review': return handsOn || r.timeline.length === 1
-        ? ['Review the text.', 'The front desk’s callback list now has one task. Review the draft before it goes out.']
-        : ['Still one reminder.', 'The phone reported the same call twice. The front desk sees just one task.'];
-      case 'approved': return ['Approved. Not sent.', handsOn
-        ? 'Before sending, the system checks the shop’s calendar. What does it find?'
+      case 'idle': return ['You missed a call.', 'Now what?', 'The shop gets a reminder to call back and a text for you to review. If the caller books first, the text is cancelled.'];
+      case 'awaiting_review': return r.timeline.length === 1
+        ? ['One task saved.', 'Review the text.', 'The quote request is on the front desk’s callback list. A draft is ready to review.']
+        : ['One task saved.', handsOn ? 'Review the text.' : 'No duplicate.', 'The phone reported the same call twice. The front desk’s callback list shows just one task.'];
+      case 'approved': return ['Approved.', 'Not sent.', handsOn
+        ? 'The text is on hold while the system checks the calendar. Did the caller book a repair?'
         : 'The front desk chose “Approve this draft”. The system checks the calendar before texting.'];
-      case 'booked': return ['Booked. No text needed.', 'A booking confirmation for this caller came from the shop’s calendar. The queued text was cancelled.'];
-      case 'sent': return ['One text attempted.', 'No booking confirmation came in. The system tried once and blocked a repeat. Delivery is not verified.'];
+      case 'booked': return ['Booked.', 'No text needed.', 'The calendar sent a booking confirmation for this caller. The system cancelled the queued text.'];
+      case 'sent': return ['No booking.', 'One attempt.', 'No booking confirmation came in. The queue ran twice but tried the text only once. Delivery is not verified.'];
     }
   }
 
   function story(r) {
-    const [headline, why] = explain(r);
-    text('headline', headline);
+    const [title, accent, why] = explain(r);
+    text('title', title);
+    text('accent', accent);
     text('why', why);
     const idle = !r.timeline.length;
     const booked = r.state === 'booked';
     const approved = r.state === 'approved';
     const completed = [
-      r.saved_tasks && 'Repair quote · 1 task',
-      r.timeline.some(e => e.event === 'approve') && 'Front desk approved',
-      booked ? 'Booked · Text cancelled' : r.mock_message_attempts && 'No booking · One attempt'
+      r.saved_tasks && 'Repair quote saved',
+      r.timeline.some(e => e.event === 'approve') && 'Draft approved',
+      booked ? 'Booked, text cancelled' : r.mock_message_attempts && 'No booking, one attempt'
     ];
-    show('ring', idle);
-    show('steps', !idle);
     steps.forEach((step, i) => {
       step.textContent = completed[i] || prompts[i];
       step.classList.toggle('done', Boolean(completed[i]));
     });
-    text('caption', idle ? 'Missed call · Repair quote' : booked ? 'Customer booked online' :
+    el('wave').setAttribute('d', idle ? wave : booked ? 'M262 136l14 14 28-31' :
+      desk.done ? 'M255 118l57 18-57 18 7-18Z M262 136h50' : 'M245 122h72m-72 14h72m-72 14h48');
+    text('caption', idle ? 'Voicemail · Repair quote' : booked ? 'Booking confirmed' :
       desk.done ? 'Simulated text' : approved ? 'Approved draft' : 'Draft for the caller');
     text('example', idle ? '“Could you call me back with an estimate?”' : booked ?
-      'No need to call back about the quote.' : template);
+      'Repair quote · Booked online' : template);
+    show('proof', desk.done);
     text('proof', desk.done ? el('counts').textContent : '');
-    const next = booked ? 'What if they don’t book?' : 'What if they book first?';
+    const next = booked ? 'Try without a booking' : 'Try with a booking';
     show('try', idle || handsOn);
     text('try', idle ? 'Try it yourself' : desk.done ? next : approved ? 'Caller booked' : 'Approve this draft');
     show('other', handsOn && approved);
     show('watch', !handsOn);
     el('watch').classList.toggle('primary', !idle && !handsOn);
     text('watch', idle ? 'Watch demo' : desk.done ? next : timer !== null ? 'Pause' : 'Resume');
-    show('again', handsOn || desk.done);
-    text('announce', `${headline} ${why}`);
+    show('again', !idle);
+    text('announce', `${title} ${accent} ${why}`);
   }
 
   function render(announce = true) {
@@ -308,6 +311,9 @@ function mountDesk() {
       advance(true);
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && timer !== null) play();
+  });
   el('replay').onclick = play;
   el('step').onclick = () => advance(false);
   function reset() {
@@ -361,13 +367,16 @@ function mountDesk() {
   }
   el('explore').onclick = () => {
     pause();
+    if (desk.result.state === 'awaiting_review') handsOn = false;
     view(false);
     render();
     el('back').focus();
+    window.scrollTo(0, 0);
   };
   el('back').onclick = () => {
     view(true);
     startOver();
+    window.scrollTo(0, 0);
   };
   el('reset').onclick = reset;
   el('manual').onclick = () => {

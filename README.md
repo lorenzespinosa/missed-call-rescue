@@ -14,7 +14,7 @@ Open the demo above or download `index.html` and open it in a browser. No sign-i
 
 Prefer to watch? Choose **Watch demo**. Follow the repair quote onto the front desk’s callback list, see staff approve the draft and watch a simulated booking confirmation for that caller cancel the queued text. You can pause at any point.
 
-Choose **Explore all scenarios** for the full callback desk. Use **Step** to inspect one event at a time or pick a case such as **Lost receipt**. **Back to the guided demo** starts over with the booking example.
+Choose **Explore all 12 scenarios** for the full callback desk. Use **Step** to inspect one event at a time or pick a case such as **Lost receipt**. **Back to the guided demo** starts over with the booking example.
 
 **New manual review** starts a separate simulation from the first call in the selected case. It does not continue an earlier replay. Edit a fictional message, approve it, then add a booking before dispatch. Editing an approved message requires fresh approval. **Reset** clears the current run.
 

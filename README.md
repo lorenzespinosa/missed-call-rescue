@@ -10,7 +10,9 @@ This is a simulation with fictional events, one call ID per run and a fixed mess
 
 ## Open the callback desk
 
-Open the demo above or download `index.html` and open it in a browser. No sign-in is needed. Choose **Replay booking case** to see a duplicate event handled once, or **Step** to inspect one event at a time. Use the case picker to compare **No booking** and **Lost receipt**.
+Open the demo above or download `index.html` and open it in a browser. No sign-in is needed. Choose **See what happens** to follow a missed call. When the customer books, choose **What if they don’t book?** to compare the two outcomes.
+
+Choose **Explore all scenarios** for the full callback desk. Use **Step** to inspect one event at a time or pick a case such as **Lost receipt**. **Back to the guided demo** starts over with the booking example.
 
 **New manual review** starts a separate simulation from the first call in the selected case. It does not continue an earlier replay. Edit a fictional message, approve it, then add a booking before dispatch. Editing an approved message requires fresh approval. **Reset** clears the current run.
 

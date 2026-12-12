@@ -216,7 +216,46 @@ textarea[aria-invalid="true"] { border-color: var(--amber); }
 footer { padding: 16px 0 32px; color: var(--secondary); font-size: .9375rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+#story {
+  margin-top: clamp(16px, 7vh, 72px);
+  padding: clamp(20px, 4vw, 56px);
+  align-items: start;
+}
+.call { display: flex; align-items: center; gap: 10px; color: var(--action); font-weight: 600; }
+.scene { min-height: 14rem; }
+#watch { min-width: min(100%, 212px); }
+#headline { margin-top: 16px; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.06; }
+#why { margin: 16px 0 24px; max-width: 44ch; font-size: 1.125rem; }
+#story .journal { padding-inline-start: 16px; }
+#steps { padding: 0; list-style: none; counter-reset: point; }
+#steps li { display: flex; align-items: center; gap: 12px; margin-top: 16px; counter-increment: point; }
+#steps li::before {
+  content: counter(point);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--action);
+  font-weight: 600;
+}
+#steps .done::before { content: '✓'; color: var(--white); background: var(--success); }
+.message { background: var(--paper); border-radius: 14px 14px 14px 0; margin-top: 22px; padding: 16px; }
+#caption { font-size: .9375rem; color: var(--secondary); }
+#example { margin-top: 6px; }
+[data-state="booked"] #caption { color: var(--success); }
+#proof:not(:empty) { margin-top: 20px; font-weight: 600; color: var(--success); }
+#explore, #back { margin: 12px 0 0 -8px; }
+#story + #explore:not([hidden]) ~ footer { padding-top: 0; }
 @media (max-width: 959px) {
+  #story { margin-top: 16px; }
+  .scene { min-height: 12rem; }
+  #story .journal { padding-inline-start: 0; }
+  #why { font-size: 1rem; }
+  #steps li { margin-top: 12px; }
+  #watch { padding-inline: 14px; }
   .width { width: calc(100% - 32px); }
   .sheet { display: block; padding: 24px; }
   .journal { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 16px; }

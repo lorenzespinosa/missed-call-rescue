@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Replay a missed call about a fictional repair quote or review the callback text in this offline simulation.">
+  <meta name="description" content="See how a missed call becomes a callback reminder and why booking online stops an unnecessary text.">
   <title>Missed Call Rescue | Lorenz Espinosa</title>
   <style>{{css}}</style>
 </head>
@@ -20,6 +20,35 @@
   </header>
   <main class="width" data-mode="replay" data-running="false" data-state="idle" data-tasks="0" data-attempts="0">
     <noscript>Turn on JavaScript to replay the fictional calls. Nothing is sent.</noscript>
+    <section class="sheet" id="story" aria-labelledby="headline" hidden>
+      <div>
+        <p class="call"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5h5M5 3l7 7 6-6M2 18q10-10 20 0l-3 3-4-3v-2H9v2l-4 3z"/></svg> Repair shop · Quote request</p>
+        <div class="scene">
+          <h1 id="headline">You missed a call.</h1>
+          <p id="why"></p>
+        </div>
+        <div class="actions">
+          <button class="primary" id="watch" type="button">See what happens</button>
+          <button id="again" type="button" hidden>Replay</button>
+        </div>
+      </div>
+      <div class="journal">
+        <h2>How it works</h2>
+        <ol id="steps">
+          <li>Remind the team to call back</li>
+          <li>Get the front desk’s approval</li>
+          <li>Check for a booking before texting</li>
+        </ol>
+        <div class="message">
+          <strong id="caption"></strong>
+          <p id="example"></p>
+        </div>
+        <p id="proof"></p>
+      </div>
+    </section>
+    <button type="button" id="explore" hidden>Explore all scenarios</button>
+    <div id="desk" hidden>
+    <button type="button" id="back">Back to the guided demo</button>
     <section aria-label="Case controls" class="strip">
       <div class="controls">
         <label for="scenario">Case</label>
@@ -117,8 +146,9 @@
         <ol id="timeline"></ol>
       </section>
     </div>
+    </div>
     <p class="sr" id="announce" role="status" aria-atomic="true"></p>
-    <footer>Simulation only. No texts leave this device.</footer>
+    <footer>No real texts are sent.</footer>
   </main>
   <script type="application/json" id="cases">{{cases}}</script>
   <script>{{engine}}</script>

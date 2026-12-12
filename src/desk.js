@@ -83,6 +83,7 @@ function mountDesk() {
   let desk = createDesk(Rescue, scenario.events);
   const template = Rescue.run(['call']).draft;
   let timer = null;
+  let guided = true;
   const symbols = {
     next: 'M4 4v10h15m-5-5 5 5-5 5',
     check: 'M3 12l6 6L21 5',
@@ -207,6 +208,36 @@ function mountDesk() {
     text('counts', r.save_attempts ? `${count(r.saved_tasks, 'task')} · ${count(r.bookings, 'booking')} · ${count(r.mock_message_attempts, 'text')} attempted.` : '');
   }
 
+  function explain(r) {
+    switch (r.state) {
+      case 'idle': return ['You missed a call.', 'A customer wants a repair quote. Your team gets a reminder to call back. If the customer books first, the follow-up text is cancelled.'];
+      case 'awaiting_review': return r.timeline.length === 1
+        ? ['One callback reminder.', 'The system adds a task for the front desk and writes a text for staff to review.']
+        : ['No duplicate task.', 'The phone reported the same missed call twice. Your team still gets just one reminder.'];
+      case 'approved': return ['Text approved.', 'The front desk approved the draft. The system checks for a booking before sending it.'];
+      case 'booked': return ['Booked. No text needed.', 'The customer booked online. The system cancelled the text instead of asking when to call back.'];
+      case 'sent': return ['One text attempted.', 'The customer didn’t book. The system tried the approved text once and blocked a repeat. Delivery is not verified.'];
+      default: return decision(r, false);
+    }
+  }
+
+  function story(r) {
+    const [headline, why] = explain(r);
+    text('headline', headline);
+    text('why', why);
+    const booked = r.state === 'booked';
+    const progress = [r.saved_tasks, r.timeline.some(e => e.event === 'approve'), booked || r.mock_message_attempts];
+    Array.from(el('steps').children).forEach((li, i) => li.classList.toggle('done', Boolean(progress[i])));
+    text('example', template);
+    text('caption', booked ? 'Cancelled before sending' : r.mock_message_attempts ? 'Simulated text' : 'Draft for the customer');
+    text('proof', desk.done ? el('counts').textContent : '');
+    const next = booked ? 'What if they don’t book?' : 'What if they book first?';
+    const playback = timer !== null ? 'Pause' : 'Resume';
+    text('watch', desk.done ? next : r.timeline.length ? playback : 'See what happens');
+    show('again', desk.done);
+    text('announce', `${headline} ${why}`);
+  }
+
   function render(announce = true) {
     const r = desk.result;
     const manual = desk.mode === 'manual';
@@ -221,6 +252,7 @@ function mountDesk() {
     el('verdict').classList.toggle('warning', symbol === 'caution');
     compose(r, manual);
     activity(r, manual);
+    if (guided) return story(r);
     if (announce) {
       const prefix = manual ? '' : `${el('progress').textContent}. `;
       text('announce', prefix + title + ' ' + reason);
@@ -234,12 +266,15 @@ function mountDesk() {
   function advance(auto) {
     pause();
     desk.step();
-    if (auto && !desk.done) timer = setTimeout(() => advance(true), 1350);
+    // The guided view shows the outcome and its final duplicate check together.
+    // The full desk still exposes every event separately.
+    if (guided && ['booked', 'sent'].includes(desk.result.state) && scenario.events[desk.result.timeline.length] === 'dispatch') desk.step();
+    if (auto && !desk.done) timer = setTimeout(() => advance(true), guided ? 2400 : 1350);
     const wasStep = document.activeElement === el('step');
     render();
     if (desk.done && wasStep) el('replay').focus();
   }
-  el('replay').onclick = () => {
+  function play() {
     if (timer !== null) {
       pause();
       render(false);
@@ -248,7 +283,8 @@ function mountDesk() {
       if (desk.mode === 'manual' || desk.done) desk.reset();
       advance(true);
     }
-  };
+  }
+  el('replay').onclick = play;
   el('step').onclick = () => advance(false);
   function reset() {
     pause();
@@ -257,10 +293,37 @@ function mountDesk() {
     el('draft').style.removeProperty('height');
     render();
   }
-  el('scenario').onchange = () => {
-    scenario = cases.find(c => c.id === Number(el('scenario').value));
+  function selectCase(id) {
+    scenario = cases.find(c => c.id === id);
+    el('scenario').value = String(id);
     desk = createDesk(Rescue, scenario.events);
     reset();
+  }
+  el('scenario').onchange = () => selectCase(Number(el('scenario').value));
+  el('watch').onclick = () => {
+    if (desk.done) selectCase(scenario.id === 7 ? 2 : 7);
+    play();
+  };
+  el('again').onclick = () => {
+    el('watch').focus();
+    play();
+  };
+  function view(simple) {
+    guided = simple;
+    show('story', simple);
+    show('explore', simple);
+    show('desk', !simple);
+  }
+  el('explore').onclick = () => {
+    pause();
+    view(false);
+    render();
+    el('back').focus();
+  };
+  el('back').onclick = () => {
+    view(true);
+    selectCase(7);
+    el('watch').focus();
   };
   el('reset').onclick = reset;
   el('manual').onclick = () => {
@@ -289,5 +352,6 @@ function mountDesk() {
       } else el('status').focus();
     };
   }
+  view(true);
   render(false);
 }

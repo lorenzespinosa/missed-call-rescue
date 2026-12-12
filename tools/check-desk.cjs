@@ -196,7 +196,7 @@ async function suite(browser, width, height, ids) {
     assert.deepEqual(pixels, [width, height]);
     report.shots.push({ file, pixels, scale: 1, check: row.name, state: row.steps.at(-1).state, sha256: sha(png) });
   }
-  async function test(name, run) {
+  async function test(name, run, guided = false) {
     row = { width, height, name, steps: [], passed: false };
     report.checks.push(row);
     const before = report.failures.length;
@@ -205,6 +205,7 @@ async function suite(browser, width, height, ids) {
       await open();
       trace = await page.evaluateHandle(observe, byId(11).scenario);
       await idle();
+      if (!guided) await press('explore');
       await run();
     } catch (err) { problem(where(), err); }
     if (trace) {
@@ -229,6 +230,40 @@ async function suite(browser, width, height, ids) {
   }
   async function reset() { await press('reset'); await check('idle', 0, 0, null); }
   try {
+    await test('one clear start, then compare the same call without a booking', async () => {
+      const first = await page.locator('body').innerText();
+      assert.match(first, /missed a call/i);
+      assert.match(first, /call back/i);
+      assert.doesNotMatch(first, /E1|scripted|dispatch|manual review|reset/i);
+      assert.equal(await page.locator('button.primary:visible').count(), 1);
+      assert.equal(await available('scenario'), false);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'watch');
+      const visible = async id => {
+        const box = await control(id).boundingBox();
+        assert(box && box.y >= 0 && box.y + box.height <= height, `${id} not in view`);
+      };
+      await visible('watch');
+      if (process.argv.includes('--first')) return;
+      await press('watch');
+      await press('watch');
+      assert.equal(await control('watch').innerText(), 'Resume');
+      for (const [state, tries] of [['booked', 0], ['sent', 1]]) {
+        await press('watch');
+        await page.locator(`main[data-state="${state}"][data-running="false"]`).waitFor({timeout: limit + 300});
+        const m = await measure(page);
+        assert.deepEqual([m.tasks, m.attempts, m.mode], ['1', String(tries), 'replay']);
+        await visible('headline');
+        await visible('watch');
+        assert.match(await control('story').innerText(), tries ? /delivery.*not verified/i : /no text needed/i);
+      }
+      await press('explore');
+      await check('sent', 1, 1, 'replay');
+      await press('back');
+      await idle();
+      assert(await available('watch'));
+    }, true);
+    if (process.argv.includes('--first')) return;
     await test('initial', async () => {
       const picker = page.locator('select#scenario');
       assert.equal(await picker.inputValue(), '7');
@@ -332,6 +367,7 @@ async function suite(browser, width, height, ids) {
       await open(true);
       assert.notEqual(await page.evaluate(() => performance.timeOrigin), origin);
       trace = await page.evaluateHandle(observe, byId(11).scenario);
+      await press('explore');
       await idle(); await manual();
       assert.notEqual(await control('draft').inputValue(), marker);
     });
@@ -383,7 +419,7 @@ async function main() {
     for (const args of [[1280, 800, ids], [375, 812, ids], [320, 720, [7, 2, 11]]]) {
       try { await suite(browser, ...args); } catch (err) { problem(`${args[0]} suite`, err); }
     }
-    assert.equal(report.shots.length, focused ? 2 : 8, 'Incomplete screenshot set');
+    assert.equal(report.shots.length, process.argv.includes('--first') ? 0 : focused ? 2 : 8, 'Incomplete screenshot set');
     assert.equal(sha(fs.readFileSync(index)), report.build.sha256, 'Build changed during acceptance');
   } catch (err) { problem('run', err); }
   finally {

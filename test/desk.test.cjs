@@ -103,6 +103,9 @@ test('brand fonts are embedded, licensed and usable without contacting a font ho
     const bytes = fs.readFileSync(path.join(__dirname, '../fonts', `${name}-normal.woff2`));
     assert.ok(html.includes(bytes.toString('base64')), name);
   }
+  for (const face of ['Bricolage Grotesque', 'Hanken Grotesk']) {
+    assert.ok(html.includes(`${face} Project Authors`));
+  }
   assert.ok(html.includes('SIL OPEN FONT LICENSE'));
   assert.ok(html.includes('#c42c52'));
 });

@@ -371,12 +371,10 @@ function mountDesk() {
     view(false);
     render();
     el('back').focus();
-    window.scrollTo(0, 0);
   };
   el('back').onclick = () => {
     view(true);
     startOver();
-    window.scrollTo(0, 0);
   };
   el('reset').onclick = reset;
   el('manual').onclick = () => {

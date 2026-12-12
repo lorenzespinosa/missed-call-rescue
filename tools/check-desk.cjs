@@ -284,6 +284,16 @@ async function suite(browser, width, height, ids) {
       await press('again');
       await idle();
       assert.doesNotMatch(first, /callback list|Approve this draft|booking confirmation/i);
+      if (width === 375) {
+        await page.setViewportSize({ width: 667, height: 375 });
+        await control('explore').press('Enter');
+        await page.keyboard.press('Enter');
+        assert(await control('try').evaluate(button => {
+          const { top, bottom } = button.getBoundingClientRect();
+          return document.activeElement === button && top >= 0 && bottom <= innerHeight;
+        }), 'Returning from the desk must keep keyboard focus in view in landscape');
+        await page.setViewportSize({ width, height });
+      }
       await press('watch');
       await press('watch');
       assert.equal(await control('watch').innerText(), 'Resume');

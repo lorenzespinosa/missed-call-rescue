@@ -235,12 +235,8 @@ footer { padding: 16px 0 32px; color: var(--secondary); font-size: .9375rem; }
 #try.primary::after { content: '→' / ''; font-size: 1.25rem; margin-left: 6px; }
 #watch:not(.primary)::before { content: ''; border: 6px solid transparent; border-right: none; border-left: 10px solid; }
 #ticket { grid-area: 1 / 2 / 3; border-radius: 12px; background: var(--paper); min-width: 0; }
-#ring {
-  background: radial-gradient(var(--dot) 1px, transparent 1.2px) center / 13px 13px var(--soft);
-  padding: 12px;
-  border-radius: 12px 12px 0 0;
-}
-#ring svg { width: 100%; max-height: 232px; }
+#ring { background: radial-gradient(ellipse, var(--soft), transparent 70%); }
+#ring svg { width: 100%; max-height: 270px; }
 @media (prefers-reduced-motion: no-preference) {
   #handset { transform-origin: 50% 25%; animation: ring 2.6s ease-out 2; }
   @keyframes ring {
@@ -367,6 +363,40 @@ footer { padding: 16px 0 32px; color: var(--secondary); font-size: .9375rem; }
   #story #steps { display: none; }
   #proof:not(:empty) { padding: 8px 12px; }
   .message { border-bottom: none; }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b0d0e;
+  --white: #191b1e;
+  --ink: #fafafa;
+  --secondary: #c3c6cb;
+  --rule: #393b3f;
+  --strong: #646871;
+  --edge: #9398a0;
+  --soft: #562435;
+  --action: #ff9ab0;
+  --hover: #ffc2cf;
+  --canvas: #16181b;
+  --dot: #434550;
+  --amber: #ffcb85;
+  --warning: #422916;
+  --success: #72d7a8;
+  --focus: #92c5ff;
+}
+#story { background: transparent; padding: 0; border: 0; box-shadow: none; }
+#story #ticket { background: var(--white); border-radius: 24px; overflow: hidden; }
+#story .message { border-bottom: none; }
+#story .message::before, #story .message::after { display: none; }
+#story #why { font-size: clamp(1.05rem, 1.55vw, 1.4rem); }
+#headline { letter-spacing: -.038em; }
+.primary, .primary:hover { background: #c42c52; color: #fff; }
+.primary:hover { background: #a8203f; }
+footer a { color: var(--action); padding: 12px 6px; display: inline-block; }
+#theme-toggle { border: 1px solid var(--strong); padding-inline: 14px; min-height: 44px; }
+#theme-toggle[aria-pressed=true] { color: var(--paper); background: var(--ink); }
+@media (min-width: 960px) {
+  #story { margin-top: 8vh; }
+  #story #ticket { box-shadow: 0 15px 48px #3e0f2309; }
 }
 @media (prefers-reduced-motion: reduce) {
   select, textarea, button { transition: none; }

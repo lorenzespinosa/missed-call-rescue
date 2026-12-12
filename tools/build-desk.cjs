@@ -31,11 +31,14 @@ function build() {
   const order = [...first, ...cases.map(c => c.id).filter(id => !first.includes(id))];
   const inputs = order.map(id => ({id, events: cases.find(c => c.id === id).events}));
   const parts = {
-    css: `${read('src/desk.css')}\n${offlineFonts()}`, engine: read('src/engine.js'), desk: read('src/desk.js'),
+    css: `${read('src/desk.css').replace(/\s*([{};,])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}')}\n${offlineFonts()}`,
+    engine: read('src/engine.js'), desk: read('src/desk.js'),
     cases: JSON.stringify(inputs).replace(/</g, '\\u003c')
   };
   if (/<\/script/i.test(parts.engine + parts.desk)) throw new Error('Unsafe inline script boundary');
-  const html = read('src/desk.html').replace(/{{(css|engine|cases|desk)}}/g, (_, key) => parts[key]);
+  // Strip only line indentation in the template, before inserting the scripts and font notices.
+  const html = read('src/desk.html').replace(/^ +/gm, '')
+    .replace(/{{(css|engine|cases|desk)}}/g, (_, key) => parts[key]);
   if (Buffer.byteLength(html) > 120 * 1024) throw new Error('Desk exceeds 120 KiB');
   return html;
 }

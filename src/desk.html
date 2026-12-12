@@ -28,23 +28,24 @@
       </div>
       <div id="ticket">
         <div id="ring" aria-hidden="true">
-          <svg viewBox="0 0 420 210" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-            <ellipse cx="214" cy="184" rx="128" ry="8" fill="var(--ink)" stroke="none"/>
-            <path d="M145 63C52 54 106 168 61 143S56 99 79 136S95 173 123 165"/>
-            <path fill="var(--action)" d="M145 76h129l33 83v16q0 9-11 9H124q-11 0-11-9v-16z"/>
-            <path fill="var(--mark)" d="M145 71h130l32 86q2 9-11 9H124q-13 0-11-9z"/>
-            <ellipse cx="210" cy="120" rx="53" ry="37" fill="var(--ink)"/>
-            <g transform="translate(210 116) scale(1 .72)">
-              <circle r="53" fill="var(--white)"/>
-              <circle r="39" stroke-width="13" stroke-dasharray=".2 22"/>
-              <circle r="23" fill="var(--soft)"/>
+          <svg viewBox="0 0 420 244" fill="none">
+            <defs>
+              <linearGradient id="rim"><stop stop-color="#555"/><stop offset=".1" stop-color="#ffefe5"/><stop offset=".3" stop-color="#998e8b"/><stop offset=".86" stop-color="#eed9cc"/><stop offset="1" stop-color="#666"/></linearGradient>
+              <linearGradient id="screen" x2=".4" y2="1"><stop stop-color="#19161a"/><stop offset="1" stop-color="#731534"/></linearGradient>
+            </defs>
+            <g transform="rotate(11 214 108)">
+              <rect x="93" y="19" width="252" height="420" rx="42" fill="#111" stroke="url(#rim)" stroke-width="6"/>
+              <rect x="103" y="28" width="232" height="405" rx="34" fill="url(#screen)"/>
+              <rect x="185" y="35" width="70" height="17" rx="9" fill="#060505"/>
+              <circle cx="165" cy="78" r="6" fill="#ff5677"/>
+              <text x="180" y="84" fill="white" font-size="18">Missed call</text>
+              <path id="handset" stroke="#ff6382" stroke-width="4" stroke-linecap="round" d="M130 128h9l5-12 7 25 7-36 7 53 7-68 7 57 7-37 6 25 8-13 6 15 8-37 7 42 7-31 7 40 7-46 7 31 7-13 6 16 7-22 7 18 6-14 5 7h20"/>
             </g>
-            <g id="handset">
-              <path fill="var(--mark)" d="M108 67q-1-27 30-35 74-18 144 0 31 8 30 35l-1 11-54-4-3-18q-44-8-88 0l-3 18-54 4z"/>
-              <path fill="var(--action)" d="M108 68l52-6q9-1 10 14l-66 8q-4-14 4-16zm204 0-52-6q-9-1-10 14l66 8q4-14-4-16z"/>
-              <path stroke="var(--white)" d="M137 42q32-9 60-9"/>
-            </g>
-            <path stroke="var(--action)" stroke-width="5" d="M101 32 89 16M88 45 66 37m256-5 12-16m1 29 22-8m-23 31 15 5"/>
+            <rect x="62" y="168" width="296" height="63" rx="18" fill="white"/>
+            <circle cx="96" cy="199" r="19" fill="#e32e57"/>
+            <path d="M88 200l6 6 11-14" stroke="white" stroke-width="4"/>
+            <text x="128" y="196" font-weight="600" font-size="17" fill="#18171b">Call back for a quote</text>
+            <text x="128" y="217" font-size="15" fill="#525c65">Assigned to the front desk</text>
           </svg>
         </div>
         <div class="message">
@@ -98,7 +99,7 @@
         <div class="row identity">
           <span class="serial" aria-label="Call E1">E1</span>
           <div>
-            <h1 id="job">Repair quote</h1>
+              <h2 id="job">Repair quote</h2>
             <p class="owner">Owner: <strong id="owner">Front desk</strong></p>
           </div>
         </div>
@@ -167,10 +168,22 @@
     </div>
     </div>
     <p class="sr" id="announce" role="status" aria-atomic="true"></p>
-    <footer>No real texts are sent.</footer>
+    <footer>No real texts are sent. <a id="projects" href="/projects/">All projects →</a>
+      <button id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">Dark theme</button>
+    </footer>
   </main>
   <script type="application/json" id="cases">{{cases}}</script>
   <script>{{engine}}</script>
   <script>{{desk}}</script>
+  <script>
+    const theme = document.getElementById('theme-toggle');
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      theme.setAttribute('aria-pressed', String(dark));
+    }
+    setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
+    theme.onclick = () => setTheme(theme.getAttribute('aria-pressed') !== 'true');
+    if (location.protocol === 'file:') document.getElementById('projects').hidden = true;
+  </script>
 </body>
 </html>

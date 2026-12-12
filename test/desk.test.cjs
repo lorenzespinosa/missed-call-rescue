@@ -109,3 +109,13 @@ test('brand fonts are embedded, licensed and usable without contacting a font ho
   assert.ok(html.includes('SIL OPEN FONT LICENSE'));
   assert.ok(html.includes('#c42c52'));
 });
+
+test('the standalone project has one page title, unique controls and a local theme', () => {
+  const html = read('index.html');
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.includes('theme-toggle'));
+  assert.match(html, /href="\/projects\/"/);
+  assert.match(html, /prefers-color-scheme: dark/);
+});

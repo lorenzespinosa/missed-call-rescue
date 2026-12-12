@@ -1,0 +1,26 @@
+name: Check the callback demo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      # Fixed commands only; the setup action receives the numeric matrix value.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test test/*.test.cjs
+      - run: node tools/replay.cjs
+      - name: Check reproducible outputs
+        run: |
+          node tools/workflow.cjs
+          node tools/build-desk.cjs
+          git diff --exit-code --stat -- index.html workflows/missed-call-rescue.json

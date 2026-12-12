@@ -1,0 +1,101 @@
+{
+  "id": "MissedCallRescue",
+  "name": "Missed Call Rescue | Offline simulation",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Manual Trigger",
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {}
+    },
+    {
+      "id": "cases",
+      "name": "Synthetic cases",
+      "position": [
+        260,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Fixed fictional events only. Ignore trigger data.\nreturn [\n  {\n    \"json\": {\n      \"id\": 1,\n      \"events\": [\n        \"call\",\n        \"approve\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 2,\n      \"events\": [\n        \"call\",\n        \"call\",\n        \"approve\",\n        \"dispatch\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 3,\n      \"events\": [\n        \"call\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 4,\n      \"events\": [\n        \"call\",\n        \"decline\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 5,\n      \"events\": [\n        \"unknown_permission\",\n        \"call\",\n        \"approve\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 6,\n      \"events\": [\n        \"call\",\n        \"approve\",\n        \"stop\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 7,\n      \"events\": [\n        \"call\",\n        \"call\",\n        \"approve\",\n        \"booked\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 8,\n      \"events\": [\n        \"call\",\n        \"approve\",\n        \"staff_replied\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 9,\n      \"events\": [\n        \"call\",\n        \"approve\",\n        \"edit\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 10,\n      \"events\": [\n        \"fail_before_save\",\n        \"call\",\n        \"retry_save\",\n        \"approve\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 11,\n      \"events\": [\n        \"call\",\n        \"approve\",\n        \"lose_receipt\",\n        \"dispatch\",\n        \"dispatch\"\n      ]\n    }\n  },\n  {\n    \"json\": {\n      \"id\": 12,\n      \"events\": [\n        \"closed\",\n        \"call\",\n        \"stop\",\n        \"open\",\n        \"dispatch\"\n      ]\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "engine",
+      "name": "Run rescue simulation",
+      "position": [
+        520,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Embedded src/engine.js. No fixture expectations enter the engine.\nconst engine = ((module) => {\nconst Rescue = (() => {\n  'use strict';\n\n  const actions = {\n    idle: 'Wait for a missed call.',\n    approved: 'Process the queue to recheck eligibility.',\n    sent: 'Keep the mock receipt. It is not proof of delivery.',\n    declined: 'Draft closed. No follow-up queued.',\n    hold: 'Check SMS permission with staff before drafting.',\n    suppressed: 'STOP recorded. Do not text this caller.',\n    booked: 'Caller booked. No follow-up needed.',\n    handled: 'The front desk lead already replied. Leave follow-up with them.',\n    closed: 'Wait until the office opens, then recheck the queue.',\n    save_failed: 'Retry saving E1. No task was written.',\n    delivery_unknown: 'Delivery unknown. Check the provider before any resend.',\n    awaiting_review: 'Review the draft.'\n  };\n\n  const restrictions = {\n    stop: 'STOP recorded', booked: 'Booking confirmed',\n    staff_replied: 'The front desk lead replied', unknown_permission: 'SMS permission unknown'\n  };\n\n  function run(events) {\n    if (!Array.isArray(events)) throw new TypeError('Expected an array of events.');\n    const result = {\n      state: 'idle', saved_tasks: 0, save_attempts: 0, mock_message_attempts: 0,\n      receipt: null, draft: null, revision: 0, approved_revision: null,\n      timeline: [], owner: 'Front desk'\n    };\n\n    const flags = new Set();\n    let failSave = false;\n    let loseReceipt = false;\n    let open = true;\n    let declined = false;\n\n    // Recompute from the replayed facts, never from a cached decision at approval.\n    // A later block can stop future contact but cannot erase a past attempt.\n    function status() {\n      if (!result.saved_tasks) return result.save_attempts ? 'save_failed' : 'idle';\n      if (result.mock_message_attempts) return result.receipt ? 'sent' : 'delivery_unknown';\n      if (flags.has('stop')) return 'suppressed';\n      if (flags.has('booked')) return 'booked';\n      if (flags.has('staff_replied')) return 'handled';\n      if (flags.has('unknown_permission')) return 'hold';\n      if (declined) return 'declined';\n      if (!open) return 'closed';\n      if (result.approved_revision === result.revision) return 'approved';\n      return 'awaiting_review';\n    }\n\n    function nextAction() {\n      if (result.mock_message_attempts && flags.size) {\n        const evidence = result.receipt ? 'Keep the mock receipt.' : 'Delivery unknown. Check the provider.';\n        return `${evidence} Do not resend.`;\n      }\n      const state = status();\n      if (state === 'awaiting_review') {\n        if (!result.draft.trim()) return 'Add text before approval.';\n        if (result.revision > 1) return `Review revision ${result.revision} for fresh approval.`;\n      }\n      return actions[state];\n    }\n\n    function prepareDraft() {\n      if (status() !== 'awaiting_review' || result.draft !== null) return;\n      result.revision = 1;\n      result.draft = 'Hi, sorry we missed your call about a repair quote. When would be a good time to call you back?';\n    }\n\n    function canRevise() {\n      return result.draft !== null && !declined && !result.mock_message_attempts;\n    }\n\n    // One operator-visible entry per event, including skipped actions.\n    for (const input of events) {\n      const customEdit = input && typeof input === 'object' && !Array.isArray(input)\n        && input.type === 'edit' && typeof input.text === 'string';\n      if (typeof input !== 'string' && !customEdit) throw new TypeError('Invalid event or edit.');\n      const event = customEdit ? 'edit' : input;\n      const log = (title, detail) => result.timeline.push({ event, title, detail });\n      switch (event) {\n        case 'closed':\n        case 'open':\n          open = event === 'open';\n          if (open) prepareDraft();\n          log(open ? 'Office opened' : 'Office closed', nextAction());\n          break;\n        case 'fail_before_save':\n          failSave = true;\n          log('Save test configured', 'The next task write will stop before saving.');\n          break;\n        case 'retry_save':\n        case 'call':\n          if (event === 'retry_save' && status() !== 'save_failed') {\n            log('Retry skipped', 'There is no failed task save to retry.');\n            break;\n          }\n          if (event === 'call' && result.save_attempts) {\n            log('Duplicate call ignored', `E1 already received. ${nextAction()}`);\n            break;\n          }\n          result.save_attempts++;\n          if (failSave) {\n            failSave = false;\n            log('Save failed before writing', actions.save_failed);\n            break;\n          }\n          result.saved_tasks = 1;\n          prepareDraft();\n          log('Callback saved', `E1: ${nextAction()}`);\n          break;\n        case 'decline':\n          if (!canRevise()) {\n            log('Decline skipped', nextAction());\n            break;\n          }\n          declined = true;\n          result.approved_revision = null;\n          log('Draft declined', actions.declined);\n          break;\n        case 'stop':\n        case 'booked':\n        case 'staff_replied':\n        case 'unknown_permission': {\n          flags.add(event);\n          if (event === 'staff_replied') result.owner = 'The front desk lead';\n          if (result.mock_message_attempts) {\n            log(restrictions[event], `Recorded after the attempt. ${nextAction()}`);\n            break;\n          }\n          const cancelled = canRevise();\n          result.draft = null;\n          result.approved_revision = null;\n          const detail = event === 'booked' && cancelled\n            ? 'Booking received before delivery. Follow-up cancelled.'\n            : nextAction();\n          log(restrictions[event], detail);\n          break;\n        }\n        case 'edit':\n          if (!canRevise()) {\n            log('Edit skipped', nextAction());\n            break;\n          }\n          result.draft = input === 'edit'\n            ? 'Sorry we missed you! Would a morning or afternoon call about your quote work better?'\n            : input.text;\n          result.revision++;\n          result.approved_revision = null;\n          log('Draft changed', `Revision ${result.revision} needs fresh approval.`);\n          break;\n        case 'approve':\n          if (status() !== 'awaiting_review' || !result.draft.trim()) {\n            log('Approval skipped', nextAction());\n            break;\n          }\n          result.approved_revision = result.revision;\n          log('Draft approved', `Revision ${result.revision} is queued for final checks.`);\n          break;\n        case 'lose_receipt':\n          loseReceipt = true;\n          log('Mock receipt test', 'Simulation configured. This step makes no attempt.');\n          break;\n        case 'dispatch':\n          if (status() !== 'approved') {\n            log('Dispatch skipped', nextAction());\n            break;\n          }\n          result.mock_message_attempts++;\n          if (loseReceipt) {\n            log('Mock message attempted', 'No receipt. Delivery unknown. Check before retrying.');\n            break;\n          }\n          result.receipt = 'MOCK-E1';\n          log('Mock message attempted', `Receipt ${result.receipt} returned. Delivery not verified.`);\n          break;\n        default:\n          throw new TypeError('Unknown event.');\n      }\n    }\n    result.bookings = Number(flags.has('booked'));\n    result.state = status();\n    result.next_action = nextAction();\n    return result;\n  }\n\n  return { run };\n})();\n\nif (typeof module !== 'undefined' && module && module.exports) {\n  module.exports = Rescue;\n} else if (typeof globalThis !== 'undefined' && this === globalThis) {\n  globalThis.Rescue = Rescue;\n}\nreturn Rescue;\n})({ exports: {} });\n\nreturn $input.all().map(({ json: { id, events } }) => ({\n  json: { id, events, actual: engine.run([...events]) }\n}));"
+      }
+    },
+    {
+      "id": "report",
+      "name": "Check and report",
+      "position": [
+        780,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function validateCases(cases) {\n  if (!cases.length || new Set(cases.map(c => c.id)).size !== cases.length) {\n    throw new Error('Expected a nonempty set of unique cases');\n  }\n  for (const { id, events, expect } of cases) {\n    if (!Number.isInteger(id) || !Array.isArray(events) || !events.length ||\n        !events.every(e => typeof e === 'string') || typeof expect?.state !== 'string' ||\n        !Number.isInteger(expect.saved_tasks) || !Number.isInteger(expect.mock_message_attempts)) {\n      throw new Error(`Incomplete events or expectations for case ${id}`);\n    }\n  }\n}\n\nfunction report(cases, rows) {\n  validateCases(cases);\n  if (cases.length !== rows.length) throw new Error('Expected one result per case');\n  const results = cases.map(({ id, scenario, events, expect }, index) => {\n    if (rows[index]?.id !== id || JSON.stringify(rows[index].events) !== JSON.stringify(events)) {\n      throw new Error(`Unexpected case or events at position ${index}; expected case ${id}`);\n    }\n    const { actual } = rows[index];\n    const { operator_view, ...expected } = expect;\n    expected.save_attempts = events.includes('fail_before_save') ? 2 : 1;\n    if (events.includes('edit')) expected.approved_revision = null;\n    const failures = Object.keys(expected).filter(key => actual[key] !== expected[key]);\n    const receipt = actual.receipt;\n    const hasReceipt = typeof receipt === 'string' ? !!receipt.trim() :\n      receipt !== null && typeof receipt === 'object' && Object.keys(receipt).length > 0;\n    if (expected.state === 'sent' ? !hasReceipt : receipt !== null) failures.push('receipt');\n    if (typeof actual.next_action !== 'string' || !actual.next_action.trim()) failures.push('next_action');\n    // operator_view is a human review prompt, not an engine-produced assertion.\n    return { id, scenario, pass: !failures.length, failures, expected, actual, operator_view };\n  });\n  return { passed: results.filter(row => row.pass).length, total: results.length, results };\n}\n\nconst cases = [\n  {\n    \"id\": 1,\n    \"scenario\": \"One approval\",\n    \"events\": [\n      \"call\",\n      \"approve\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"sent\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 1,\n      \"operator_view\": \"Show the mock receipt\"\n    }\n  },\n  {\n    \"id\": 2,\n    \"scenario\": \"Duplicate event\",\n    \"events\": [\n      \"call\",\n      \"call\",\n      \"approve\",\n      \"dispatch\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"sent\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 1,\n      \"operator_view\": \"Show one task and one mock receipt\"\n    }\n  },\n  {\n    \"id\": 3,\n    \"scenario\": \"No approval\",\n    \"events\": [\n      \"call\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"awaiting_review\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Wait for a reviewer\"\n    }\n  },\n  {\n    \"id\": 4,\n    \"scenario\": \"Declined draft\",\n    \"events\": [\n      \"call\",\n      \"decline\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"declined\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Close this draft\"\n    }\n  },\n  {\n    \"id\": 5,\n    \"scenario\": \"Unknown SMS permission\",\n    \"events\": [\n      \"unknown_permission\",\n      \"call\",\n      \"approve\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"hold\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Ask staff to check permission before drafting\"\n    }\n  },\n  {\n    \"id\": 6,\n    \"scenario\": \"Opt-out after approval\",\n    \"events\": [\n      \"call\",\n      \"approve\",\n      \"stop\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"suppressed\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Cancel the draft and record opt-out\"\n    }\n  },\n  {\n    \"id\": 7,\n    \"scenario\": \"Duplicate event then booking\",\n    \"events\": [\n      \"call\",\n      \"call\",\n      \"approve\",\n      \"booked\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"booked\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Cancel the follow-up because the caller booked\"\n    }\n  },\n  {\n    \"id\": 8,\n    \"scenario\": \"Staff already replied\",\n    \"events\": [\n      \"call\",\n      \"approve\",\n      \"staff_replied\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"handled\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Show who took over\"\n    }\n  },\n  {\n    \"id\": 9,\n    \"scenario\": \"Approved text edited\",\n    \"events\": [\n      \"call\",\n      \"approve\",\n      \"edit\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"awaiting_review\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Ask for approval of the new revision\"\n    }\n  },\n  {\n    \"id\": 10,\n    \"scenario\": \"Task save failed before writing\",\n    \"events\": [\n      \"fail_before_save\",\n      \"call\",\n      \"retry_save\",\n      \"approve\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"sent\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 1,\n      \"operator_view\": \"Show two save attempts and one saved task\"\n    }\n  },\n  {\n    \"id\": 11,\n    \"scenario\": \"Mock provider accepted but receipt lost\",\n    \"events\": [\n      \"call\",\n      \"approve\",\n      \"lose_receipt\",\n      \"dispatch\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"delivery_unknown\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 1,\n      \"operator_view\": \"Check the provider before any resend\"\n    }\n  },\n  {\n    \"id\": 12,\n    \"scenario\": \"Overnight opt-out\",\n    \"events\": [\n      \"closed\",\n      \"call\",\n      \"stop\",\n      \"open\",\n      \"dispatch\"\n    ],\n    \"expect\": {\n      \"state\": \"suppressed\",\n      \"saved_tasks\": 1,\n      \"mock_message_attempts\": 0,\n      \"operator_view\": \"Do not restart follow-up at opening time\"\n    }\n  }\n];\nconst summary = report(cases, $input.all().map(item => item.json));\nconst failed = summary.results.filter(r => !r.pass);\nif (failed.length) {\n  throw new Error(failed.map(r => 'Case ' + r.id + ': ' + r.failures.join(', ')).join('; '));\n}\nreturn [{ json: summary }];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic cases": {
+      "main": [
+        [
+          {
+            "node": "Run rescue simulation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run rescue simulation": {
+      "main": [
+        [
+          {
+            "node": "Check and report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

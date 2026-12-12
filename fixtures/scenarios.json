@@ -1,0 +1,220 @@
+{
+  "title": "Missed Call Rescue | fictional acceptance scenarios",
+  "status": "Expected results only. No real phone, booking, messaging or contact services.",
+  "defaults": "Reset between cases. Office open, SMS permission recorded, no prior reply or booking. One fictional caller. A repeated call is a replay of the same event ID. One saved internal task expected by the end of each case.",
+  "rules": [
+    "Recheck permission, booking, opt-out, staff reply and approval for this exact draft at dispatch.",
+    "Use mock messaging only. A missing receipt is not evidence of failure. Only the test harness knows that the provider accepted the lost-receipt request."
+  ],
+  "events": {
+    "call": "Receive missed-call event E1.",
+    "approve": "Approve the current draft if eligible.",
+    "dispatch": "Process the queue once. Skip ineligible items.",
+    "decline": "Decline the draft.",
+    "unknown_permission": "SMS permission unknown.",
+    "stop": "Register a customer opt-out.",
+    "booked": "Confirm booking.",
+    "staff_replied": "Record staff reply.",
+    "edit": "Edit draft and invalidate approval.",
+    "fail_before_save": "Next save fails before any write.",
+    "retry_save": "Retry failed task save.",
+    "lose_receipt": "Mock provider accepts next attempt but gives no receipt.",
+    "closed": "Close office.",
+    "open": "Open office."
+  },
+  "cases": [
+    {
+      "id": 1,
+      "scenario": "One approval",
+      "events": [
+        "call",
+        "approve",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "sent",
+        "saved_tasks": 1,
+        "mock_message_attempts": 1,
+        "operator_view": "Show the mock receipt"
+      }
+    },
+    {
+      "id": 2,
+      "scenario": "Duplicate event",
+      "events": [
+        "call",
+        "call",
+        "approve",
+        "dispatch",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "sent",
+        "saved_tasks": 1,
+        "mock_message_attempts": 1,
+        "operator_view": "Show one task and one mock receipt"
+      }
+    },
+    {
+      "id": 3,
+      "scenario": "No approval",
+      "events": [
+        "call",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "awaiting_review",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Wait for a reviewer"
+      }
+    },
+    {
+      "id": 4,
+      "scenario": "Declined draft",
+      "events": [
+        "call",
+        "decline",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "declined",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Close this draft"
+      }
+    },
+    {
+      "id": 5,
+      "scenario": "Unknown SMS permission",
+      "events": [
+        "unknown_permission",
+        "call",
+        "approve",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "hold",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Ask staff to check permission before drafting"
+      }
+    },
+    {
+      "id": 6,
+      "scenario": "Opt-out after approval",
+      "events": [
+        "call",
+        "approve",
+        "stop",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "suppressed",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Cancel the draft and record opt-out"
+      }
+    },
+    {
+      "id": 7,
+      "scenario": "Duplicate event then booking",
+      "events": [
+        "call",
+        "call",
+        "approve",
+        "booked",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "booked",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Cancel the follow-up because the caller booked"
+      }
+    },
+    {
+      "id": 8,
+      "scenario": "Staff already replied",
+      "events": [
+        "call",
+        "approve",
+        "staff_replied",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "handled",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Show who took over"
+      }
+    },
+    {
+      "id": 9,
+      "scenario": "Approved text edited",
+      "events": [
+        "call",
+        "approve",
+        "edit",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "awaiting_review",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Ask for approval of the new revision"
+      }
+    },
+    {
+      "id": 10,
+      "scenario": "Task save failed before writing",
+      "events": [
+        "fail_before_save",
+        "call",
+        "retry_save",
+        "approve",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "sent",
+        "saved_tasks": 1,
+        "mock_message_attempts": 1,
+        "operator_view": "Show two save attempts and one saved task"
+      }
+    },
+    {
+      "id": 11,
+      "scenario": "Mock provider accepted but receipt lost",
+      "events": [
+        "call",
+        "approve",
+        "lose_receipt",
+        "dispatch",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "delivery_unknown",
+        "saved_tasks": 1,
+        "mock_message_attempts": 1,
+        "operator_view": "Check the provider before any resend"
+      }
+    },
+    {
+      "id": 12,
+      "scenario": "Overnight opt-out",
+      "events": [
+        "closed",
+        "call",
+        "stop",
+        "open",
+        "dispatch"
+      ],
+      "expect": {
+        "state": "suppressed",
+        "saved_tasks": 1,
+        "mock_message_attempts": 0,
+        "operator_view": "Do not restart follow-up at opening time"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+review/
+.DS_Store
+.env
+.env.*
+*.log
+*.zip
+*.pem
+*.key

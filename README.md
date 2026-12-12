@@ -10,9 +10,9 @@ This is a simulation with fictional events, one call ID per run and a fixed mess
 
 ## Open the callback desk
 
-Open the demo above or download `index.html` and open it in a browser. No sign-in is needed. Choose **See what happens** to follow a missed call. When the customer books, choose **What if they don’t book?** to compare the two outcomes.
+Open the demo above or download `index.html` and open it in a browser. No sign-in is needed. Choose **Try it yourself**, read the text and select **Approve this draft**. Nothing has been sent. Pick **Caller booked** or **No booking** to simulate the calendar check. Switch endings to compare the same call without waiting for another replay.
 
-The guided demo puts the quote request on the front desk’s callback list. It shows a staff member reviewing the message and choosing **Approve this draft**. A simulated confirmation from the online booking system for that caller cancels the queued text. You can pause at any point.
+Prefer to watch? Choose **Watch demo**. Follow the repair quote onto the front desk’s callback list, see staff approve the draft and watch a simulated booking confirmation for that caller cancel the queued text. You can pause at any point.
 
 Choose **Explore all scenarios** for the full callback desk. Use **Step** to inspect one event at a time or pick a case such as **Lost receipt**. **Back to the guided demo** starts over with the booking example.
 

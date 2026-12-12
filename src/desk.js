@@ -86,6 +86,7 @@ function mountDesk() {
   const prompts = steps.map(step => step.textContent);
   let timer = null;
   let guided = true;
+  let handsOn = false;
   const symbols = {
     next: 'M4 4v10h15m-5-5 5 5-5 5',
     check: 'M3 12l6 6L21 5',
@@ -142,7 +143,7 @@ function mountDesk() {
         title = 'Mock text attempted';
         if (r.receipt) detail = `Mock receipt received: ${r.receipt}. Delivery not verified.`;
       } else if (['approve', 'edit', 'decline'].includes(event)) {
-        title += manual ? ' by you' : ' (scripted)';
+        title += manual || (handsOn && event === 'approve') ? ' by you' : ' (scripted)';
       } else if (event === 'lose_receipt') {
         title = 'Missing receipt simulated';
         detail = 'This setting alone makes no attempt.';
@@ -212,14 +213,15 @@ function mountDesk() {
 
   function explain(r) {
     switch (r.state) {
-      case 'idle': return ['You missed a call.', 'A customer wants a repair quote. Your team gets a reminder to call back. If the customer books first, the follow-up text is cancelled.'];
-      case 'awaiting_review': return r.timeline.length === 1
-        ? ['One callback reminder.', '“Call back about the repair quote” appears on the front desk’s callback list.']
-        : ['No duplicate task.', 'The phone reported the same call twice. The team sees just one reminder with a draft text.'];
-      case 'approved': return ['Text approved.', `The front desk reads the text and taps “${el('approve').textContent}”. The system checks for a booking before sending.`];
-      case 'booked': return ['Booked. No text needed.', 'The shop’s calendar sent a booking confirmation for this caller. The system cancelled the follow-up text.'];
-      case 'sent': return ['One text attempted.', 'No booking confirmation came in for this caller. The system tried the text once and blocked a repeat. Delivery is not verified.'];
-      default: return decision(r, false);
+      case 'idle': return ['You missed a call. Now what?', 'Your team gets a reminder to call back and a text to review. If the caller books first, the text is cancelled.'];
+      case 'awaiting_review': return handsOn || r.timeline.length === 1
+        ? ['Review the text.', 'The front desk’s callback list now has one task. Review the draft before it goes out.']
+        : ['Still one reminder.', 'The phone reported the same call twice. The front desk sees just one task.'];
+      case 'approved': return ['Approved. Not sent.', handsOn
+        ? 'Before sending, the system checks the shop’s calendar. What does it find?'
+        : 'The front desk chose “Approve this draft”. The system checks the calendar before texting.'];
+      case 'booked': return ['Booked. No text needed.', 'A booking confirmation for this caller came from the shop’s calendar. The queued text was cancelled.'];
+      case 'sent': return ['One text attempted.', 'No booking confirmation came in. The system tried once and blocked a repeat. Delivery is not verified.'];
     }
   }
 
@@ -227,24 +229,33 @@ function mountDesk() {
     const [headline, why] = explain(r);
     text('headline', headline);
     text('why', why);
+    const idle = !r.timeline.length;
     const booked = r.state === 'booked';
+    const approved = r.state === 'approved';
     const completed = [
-      r.saved_tasks && 'Front desk callback list: repair quote',
-      r.timeline.some(e => e.event === 'approve') && 'Staff reviewed and approved the draft',
-      booked ? 'Online booking confirmed. Text cancelled.' : r.mock_message_attempts && 'No booking. One text attempted.'
+      r.saved_tasks && 'Repair quote · 1 task',
+      r.timeline.some(e => e.event === 'approve') && 'Front desk approved',
+      booked ? 'Booked · Text cancelled' : r.mock_message_attempts && 'No booking · One attempt'
     ];
+    show('ring', idle);
+    show('steps', !idle);
     steps.forEach((step, i) => {
       step.textContent = completed[i] || prompts[i];
       step.classList.toggle('done', Boolean(completed[i]));
     });
-    text('example', template);
-    const caption = r.state === 'approved' ? 'Approved by the front desk' : 'Draft for the customer';
-    text('caption', booked ? 'Cancelled before sending' : r.mock_message_attempts ? 'Simulated text' : caption);
+    text('caption', idle ? 'Missed call · Repair quote' : booked ? 'Customer booked online' :
+      desk.done ? 'Simulated text' : approved ? 'Approved draft' : 'Draft for the caller');
+    text('example', idle ? '“Could you call me back with an estimate?”' : booked ?
+      'No need to call back about the quote.' : template);
     text('proof', desk.done ? el('counts').textContent : '');
     const next = booked ? 'What if they don’t book?' : 'What if they book first?';
-    const playback = timer !== null ? 'Pause' : 'Resume';
-    text('watch', desk.done ? next : r.timeline.length ? playback : 'See what happens');
-    show('again', desk.done);
+    show('try', idle || handsOn);
+    text('try', idle ? 'Try it yourself' : desk.done ? next : approved ? 'Caller booked' : 'Approve this draft');
+    show('other', handsOn && approved);
+    show('watch', !handsOn);
+    el('watch').classList.toggle('primary', !idle && !handsOn);
+    text('watch', idle ? 'Watch demo' : desk.done ? next : timer !== null ? 'Pause' : 'Resume');
+    show('again', handsOn || desk.done);
     text('announce', `${headline} ${why}`);
   }
 
@@ -290,7 +301,10 @@ function mountDesk() {
       render(false);
       text('announce', 'Replay paused.');
     } else {
-      if (desk.mode === 'manual' || desk.done) desk.reset();
+      if (desk.mode === 'manual' || desk.done) {
+        handsOn = false;
+        desk.reset();
+      }
       advance(true);
     }
   }
@@ -298,15 +312,19 @@ function mountDesk() {
   el('step').onclick = () => advance(false);
   function reset() {
     pause();
+    handsOn = false;
     desk.reset();
     el('draft').value = '';
     el('draft').style.removeProperty('height');
     render();
   }
-  function selectCase(id) {
+  function loadCase(id) {
     scenario = cases.find(c => c.id === id);
     el('scenario').value = String(id);
     desk = createDesk(Rescue, scenario.events);
+  }
+  function selectCase(id) {
+    loadCase(id);
     reset();
   }
   el('scenario').onchange = () => selectCase(Number(el('scenario').value));
@@ -314,10 +332,27 @@ function mountDesk() {
     if (desk.done) selectCase(scenario.id === 7 ? 2 : 7);
     play();
   };
-  el('again').onclick = () => {
-    el('watch').focus();
-    play();
+  // Replay the same call up to the chosen ending, never queue a second attempt.
+  function finish(id) {
+    loadCase(id);
+    scenario.events.forEach(() => desk.step());
+    render();
+    el('try').focus();
+  }
+  el('try').onclick = () => {
+    handsOn = true;
+    if (desk.done) return finish(scenario.id === 7 ? 2 : 7);
+    if (desk.result.state === 'approved') return finish(7);
+    // Combine the duplicate phone notification with the first task.
+    if (!desk.result.timeline.length) desk.step();
+    advance(false);
   };
+  el('other').onclick = () => finish(2);
+  function startOver() {
+    selectCase(7);
+    el('try').focus();
+  }
+  el('again').onclick = startOver;
   function view(simple) {
     guided = simple;
     show('story', simple);
@@ -332,12 +367,12 @@ function mountDesk() {
   };
   el('back').onclick = () => {
     view(true);
-    selectCase(7);
-    el('watch').focus();
+    startOver();
   };
   el('reset').onclick = reset;
   el('manual').onclick = () => {
     pause();
+    handsOn = false;
     desk.manual();
     render(false);
     text('announce', 'New simulation from the first call. Replay history cleared. You control dispatch.');

@@ -225,45 +225,88 @@ footer { padding: 16px 0 32px; color: var(--secondary); font-size: .9375rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 #story {
-  margin-top: clamp(16px, 7vh, 72px);
-  padding: clamp(20px, 4vw, 56px);
-  align-items: start;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-rows: 1fr auto;
+  gap: 28px 6%;
+  align-items: center;
+  padding: clamp(24px, 4vw, 60px);
+  margin: clamp(24px, 6vh, 64px) auto 0;
 }
-.call { display: flex; align-items: center; gap: 10px; color: var(--action); font-weight: 600; }
-.scene { min-height: 14rem; }
-#watch { min-width: min(100%, 212px); }
-#headline { margin-top: 16px; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.06; }
-#why { margin: 16px 0 24px; max-width: 44ch; font-size: 1.125rem; }
-#story .journal { padding-inline-start: 16px; }
-#steps { padding: 0; list-style: none; counter-reset: point; }
-#steps li { display: flex; align-items: center; gap: 12px; margin-top: 16px; counter-increment: point; }
+.scene { align-self: end; }
+[data-state="idle"] #headline { text-wrap: pretty; }
+.call { color: var(--action); font-weight: 600; display: flex; gap: 10px; align-items: center; }
+.call span { color: var(--edge); }
+#headline { margin-top: 20px; font-size: clamp(2.5rem, 4.8vw, 4.25rem); line-height: 1.01; text-wrap: balance; }
+#why { margin-top: 20px; max-width: 39ch; font-size: 1.1875rem; color: var(--secondary); }
+#story .actions { align-self: start; margin-bottom: 20px; gap: 4px 12px; }
+#story .primary { min-height: 52px; padding-inline: 24px; }
+#try.primary::after { content: '→' / ''; font-size: 1.25rem; margin-left: 6px; }
+#watch:not(.primary)::before { content: ''; border: 6px solid transparent; border-right: none; border-left: 10px solid; }
+#ticket { grid-area: 1 / 2 / 3; border-radius: 12px; background: var(--paper); min-width: 0; }
+#ring {
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) center / 13px 13px var(--soft);
+  padding: 12px;
+  border-radius: 12px 12px 0 0;
+}
+#ring svg { width: 100%; max-height: 232px; }
+@media (prefers-reduced-motion: no-preference) {
+  #handset { transform-origin: 50% 25%; animation: ring 2.6s ease-out 2; }
+  @keyframes ring {
+    3%, 9%, 15% { transform: translateY(-4px) rotate(-3deg); }
+    6%, 12% { transform: translateY(-4px) rotate(3deg); }
+    18% { transform: none; }
+  }
+}
+#steps { padding: 16px 24px; list-style: none; counter-reset: point; }
+#steps li { display: flex; align-items: center; gap: 12px; padding-block: 6px; counter-increment: point; }
 #steps li::before {
   content: counter(point);
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--soft);
-  color: var(--action);
+  background: var(--white);
+  color: var(--secondary);
   font-weight: 600;
 }
 #steps .done::before { content: '✓'; color: var(--white); background: var(--success); }
-.message { background: var(--paper); border-radius: 14px 14px 14px 0; margin-top: 22px; padding: 16px; }
-#caption { font-size: .9375rem; color: var(--secondary); }
-#example { margin-top: 6px; }
+.message { position: relative; padding: 24px; border-bottom: 1px dashed var(--strong); }
+.message::before, .message::after {
+  content: ''; position: absolute; bottom: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--white);
+}
+.message::before { left: -10px; }
+.message::after { right: -10px; }
+[data-state="idle"] .message { border-bottom: none; border-top: 1px dashed var(--edge); }
+[data-state="idle"] .message::before, [data-state="idle"] .message::after { top: -10px; }
+#caption { color: var(--action); }
+#example { margin-top: 6px; font-size: 1.125rem; }
+[data-state="idle"] #example { font: 700 1.5rem/1.15 var(--job); letter-spacing: -.025em; }
 [data-state="booked"] #caption { color: var(--success); }
-#proof:not(:empty) { margin-top: 20px; font-weight: 600; color: var(--success); }
+#proof:not(:empty) { padding: 0 24px 22px; font-weight: 600; }
 #explore, #back { margin: 12px 0 0 -8px; }
-#story + #explore:not([hidden]) ~ footer { padding-top: 0; }
+#explore:not([hidden]) ~ footer { float: right; padding-top: 25px; }
 @media (max-width: 959px) {
-  #story { margin-top: 16px; }
-  .scene { min-height: 12rem; }
-  #story .journal { padding-inline-start: 0; }
-  #why { font-size: 1rem; }
-  #steps li { margin-top: 12px; }
-  #watch { padding-inline: 14px; }
+  #story { display: flex; flex-direction: column; align-items: stretch; gap: 18px; margin-top: 16px; padding: 18px; }
+  .scene { align-self: stretch; }
+  #headline { font-size: clamp(2rem, 7.8vw, 3rem); margin-top: 10px; }
+  #why, #example { margin-top: 8px; font-size: 1rem; line-height: 1.4; max-width: 54ch; }
+  #story .actions { margin: 0; gap: 4px; }
+  #story .primary { padding-inline: 12px; min-height: 46px; }
+  #ring { padding: 4px; }
+  #ring svg { max-height: 155px; }
+  .message { padding: 16px; }
+  [data-state="idle"] #example { font-size: 1.25rem; }
+  #steps { padding: 10px 16px; }
+  #steps li { padding-block: 3px; gap: 8px; }
+  #steps li::before { width: 22px; height: 22px; font-size: .875rem; }
+  #proof:not(:empty) { padding: 0 16px 12px; }
+  #explore:not([hidden]) ~ footer { float: none; padding-top: 0; }
+  #story:has(#watch.primary) .actions { order: -1; }
+  #story:has(#watch.primary) .scene { order: -2; }
+  #story:has(#watch.primary) #watch { min-width: 120px; }
+  #watch { padding-inline: 8px; }
   .width { width: calc(100% - 32px); }
   .sheet { display: block; padding: 24px; }
   .journal { border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 16px; }
@@ -312,10 +355,26 @@ footer { padding: 16px 0 32px; color: var(--secondary); font-size: .9375rem; }
 }
 @media (max-width: 359px) {
   :root { --rail: 36px; }
+  #story { padding: 12px; margin-top: 8px; gap: 10px; }
+  #ring svg { max-height: 86px; }
+  #story .primary { padding-inline: 10px; }
+  #story .actions { gap: 0 4px; }
+  #try.primary::after { display: none; }
+  .message { padding: 12px; }
+  #headline { font-size: 1.8rem; }
+  #story .actions button, #steps, #caption, #proof { font-size: .9375rem; }
+  #why, #example { line-height: 1.3; }
+  #steps { padding: 6px 12px; }
+  #proof:not(:empty) { padding: 4px 12px 10px; }
   .sheet { padding: 16px 12px; }
   #replay.primary, #manual, #review .primary { padding-inline: 10px; }
   .picker select { padding-left: 12px; padding-right: 32px; }
   .picker svg { right: 12px; }
+}
+@media (max-width: 374px) and (max-height: 650px) {
+  #story #steps { display: none; }
+  #proof:not(:empty) { padding: 8px 12px; }
+  .message { border-bottom: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   select, textarea, button { transition: none; }
@@ -437,29 +496,48 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <main class="width" data-mode="replay" data-running="false" data-state="idle" data-tasks="0" data-attempts="0">
     <noscript>Turn on JavaScript to replay the fictional calls. Nothing is sent.</noscript>
     <section class="sheet" id="story" aria-labelledby="headline" hidden>
-      <div>
-        <p class="call"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5h5M5 3l7 7 6-6M2 18q10-10 20 0l-3 3-4-3v-2H9v2l-4 3z"/></svg> Repair shop · Quote request</p>
-        <div class="scene">
-          <h1 id="headline">You missed a call.</h1>
-          <p id="why"></p>
-        </div>
-        <div class="actions">
-          <button class="primary" id="watch" type="button">See what happens</button>
-          <button id="again" type="button" hidden>Replay</button>
-        </div>
+      <div class="scene">
+        <p class="call">Repair shop <span> / </span> Front desk</p>
+        <h1 id="headline"></h1>
+        <p id="why"></p>
       </div>
-      <div class="journal">
-        <h2>How it works</h2>
-        <ol id="steps">
-          <li>Remind the team to call back</li>
-          <li>Get the front desk’s approval</li>
-          <li>Check for a booking before texting</li>
-        </ol>
+      <div id="ticket">
+        <div id="ring" aria-hidden="true">
+          <svg viewBox="0 0 420 210" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="214" cy="184" rx="128" ry="8" fill="var(--ink)" stroke="none"/>
+            <path d="M145 63C52 54 106 168 61 143S56 99 79 136S95 173 123 165"/>
+            <path fill="var(--action)" d="M145 76h129l33 83v16q0 9-11 9H124q-11 0-11-9v-16z"/>
+            <path fill="var(--mark)" d="M145 71h130l32 86q2 9-11 9H124q-13 0-11-9z"/>
+            <ellipse cx="210" cy="120" rx="53" ry="37" fill="var(--ink)"/>
+            <g transform="translate(210 116) scale(1 .72)">
+              <circle r="53" fill="var(--white)"/>
+              <circle r="39" stroke-width="13" stroke-dasharray=".2 22"/>
+              <circle r="23" fill="var(--soft)"/>
+            </g>
+            <g id="handset">
+              <path fill="var(--mark)" d="M108 67q-1-27 30-35 74-18 144 0 31 8 30 35l-1 11-54-4-3-18q-44-8-88 0l-3 18-54 4z"/>
+              <path fill="var(--action)" d="M108 68l52-6q9-1 10 14l-66 8q-4-14 4-16zm204 0-52-6q-9-1-10 14l66 8q4-14-4-16z"/>
+              <path stroke="var(--white)" d="M137 42q32-9 60-9"/>
+            </g>
+            <path stroke="var(--action)" stroke-width="5" d="M101 32 89 16M88 45 66 37m256-5 12-16m1 29 22-8m-23 31 15 5"/>
+          </svg>
+        </div>
         <div class="message">
           <strong id="caption"></strong>
           <p id="example"></p>
         </div>
+        <ol id="steps" hidden>
+          <li>Save the callback</li>
+          <li>Review the draft</li>
+          <li>Check the calendar</li>
+        </ol>
         <p id="proof"></p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="try" type="button">Try it yourself</button>
+        <button id="other" type="button" hidden>No booking</button>
+        <button id="watch" type="button">Watch demo</button>
+        <button id="again" type="button" hidden>Start over</button>
       </div>
     </section>
     <button type="button" id="explore" hidden>Explore all scenarios</button>
@@ -851,6 +929,7 @@ function mountDesk() {
   const prompts = steps.map(step => step.textContent);
   let timer = null;
   let guided = true;
+  let handsOn = false;
   const symbols = {
     next: 'M4 4v10h15m-5-5 5 5-5 5',
     check: 'M3 12l6 6L21 5',
@@ -907,7 +986,7 @@ function mountDesk() {
         title = 'Mock text attempted';
         if (r.receipt) detail = `Mock receipt received: ${r.receipt}. Delivery not verified.`;
       } else if (['approve', 'edit', 'decline'].includes(event)) {
-        title += manual ? ' by you' : ' (scripted)';
+        title += manual || (handsOn && event === 'approve') ? ' by you' : ' (scripted)';
       } else if (event === 'lose_receipt') {
         title = 'Missing receipt simulated';
         detail = 'This setting alone makes no attempt.';
@@ -977,14 +1056,15 @@ function mountDesk() {
 
   function explain(r) {
     switch (r.state) {
-      case 'idle': return ['You missed a call.', 'A customer wants a repair quote. Your team gets a reminder to call back. If the customer books first, the follow-up text is cancelled.'];
-      case 'awaiting_review': return r.timeline.length === 1
-        ? ['One callback reminder.', '“Call back about the repair quote” appears on the front desk’s callback list.']
-        : ['No duplicate task.', 'The phone reported the same call twice. The team sees just one reminder with a draft text.'];
-      case 'approved': return ['Text approved.', `The front desk reads the text and taps “${el('approve').textContent}”. The system checks for a booking before sending.`];
-      case 'booked': return ['Booked. No text needed.', 'The shop’s calendar sent a booking confirmation for this caller. The system cancelled the follow-up text.'];
-      case 'sent': return ['One text attempted.', 'No booking confirmation came in for this caller. The system tried the text once and blocked a repeat. Delivery is not verified.'];
-      default: return decision(r, false);
+      case 'idle': return ['You missed a call. Now what?', 'Your team gets a reminder to call back and a text to review. If the caller books first, the text is cancelled.'];
+      case 'awaiting_review': return handsOn || r.timeline.length === 1
+        ? ['Review the text.', 'The front desk’s callback list now has one task. Review the draft before it goes out.']
+        : ['Still one reminder.', 'The phone reported the same call twice. The front desk sees just one task.'];
+      case 'approved': return ['Approved. Not sent.', handsOn
+        ? 'Before sending, the system checks the shop’s calendar. What does it find?'
+        : 'The front desk chose “Approve this draft”. The system checks the calendar before texting.'];
+      case 'booked': return ['Booked. No text needed.', 'A booking confirmation for this caller came from the shop’s calendar. The queued text was cancelled.'];
+      case 'sent': return ['One text attempted.', 'No booking confirmation came in. The system tried once and blocked a repeat. Delivery is not verified.'];
     }
   }
 
@@ -992,24 +1072,33 @@ function mountDesk() {
     const [headline, why] = explain(r);
     text('headline', headline);
     text('why', why);
+    const idle = !r.timeline.length;
     const booked = r.state === 'booked';
+    const approved = r.state === 'approved';
     const completed = [
-      r.saved_tasks && 'Front desk callback list: repair quote',
-      r.timeline.some(e => e.event === 'approve') && 'Staff reviewed and approved the draft',
-      booked ? 'Online booking confirmed. Text cancelled.' : r.mock_message_attempts && 'No booking. One text attempted.'
+      r.saved_tasks && 'Repair quote · 1 task',
+      r.timeline.some(e => e.event === 'approve') && 'Front desk approved',
+      booked ? 'Booked · Text cancelled' : r.mock_message_attempts && 'No booking · One attempt'
     ];
+    show('ring', idle);
+    show('steps', !idle);
     steps.forEach((step, i) => {
       step.textContent = completed[i] || prompts[i];
       step.classList.toggle('done', Boolean(completed[i]));
     });
-    text('example', template);
-    const caption = r.state === 'approved' ? 'Approved by the front desk' : 'Draft for the customer';
-    text('caption', booked ? 'Cancelled before sending' : r.mock_message_attempts ? 'Simulated text' : caption);
+    text('caption', idle ? 'Missed call · Repair quote' : booked ? 'Customer booked online' :
+      desk.done ? 'Simulated text' : approved ? 'Approved draft' : 'Draft for the caller');
+    text('example', idle ? '“Could you call me back with an estimate?”' : booked ?
+      'No need to call back about the quote.' : template);
     text('proof', desk.done ? el('counts').textContent : '');
     const next = booked ? 'What if they don’t book?' : 'What if they book first?';
-    const playback = timer !== null ? 'Pause' : 'Resume';
-    text('watch', desk.done ? next : r.timeline.length ? playback : 'See what happens');
-    show('again', desk.done);
+    show('try', idle || handsOn);
+    text('try', idle ? 'Try it yourself' : desk.done ? next : approved ? 'Caller booked' : 'Approve this draft');
+    show('other', handsOn && approved);
+    show('watch', !handsOn);
+    el('watch').classList.toggle('primary', !idle && !handsOn);
+    text('watch', idle ? 'Watch demo' : desk.done ? next : timer !== null ? 'Pause' : 'Resume');
+    show('again', handsOn || desk.done);
     text('announce', `${headline} ${why}`);
   }
 
@@ -1055,7 +1144,10 @@ function mountDesk() {
       render(false);
       text('announce', 'Replay paused.');
     } else {
-      if (desk.mode === 'manual' || desk.done) desk.reset();
+      if (desk.mode === 'manual' || desk.done) {
+        handsOn = false;
+        desk.reset();
+      }
       advance(true);
     }
   }
@@ -1063,15 +1155,19 @@ function mountDesk() {
   el('step').onclick = () => advance(false);
   function reset() {
     pause();
+    handsOn = false;
     desk.reset();
     el('draft').value = '';
     el('draft').style.removeProperty('height');
     render();
   }
-  function selectCase(id) {
+  function loadCase(id) {
     scenario = cases.find(c => c.id === id);
     el('scenario').value = String(id);
     desk = createDesk(Rescue, scenario.events);
+  }
+  function selectCase(id) {
+    loadCase(id);
     reset();
   }
   el('scenario').onchange = () => selectCase(Number(el('scenario').value));
@@ -1079,10 +1175,27 @@ function mountDesk() {
     if (desk.done) selectCase(scenario.id === 7 ? 2 : 7);
     play();
   };
-  el('again').onclick = () => {
-    el('watch').focus();
-    play();
+  // Replay the same call up to the chosen ending, never queue a second attempt.
+  function finish(id) {
+    loadCase(id);
+    scenario.events.forEach(() => desk.step());
+    render();
+    el('try').focus();
+  }
+  el('try').onclick = () => {
+    handsOn = true;
+    if (desk.done) return finish(scenario.id === 7 ? 2 : 7);
+    if (desk.result.state === 'approved') return finish(7);
+    // Combine the duplicate phone notification with the first task.
+    if (!desk.result.timeline.length) desk.step();
+    advance(false);
   };
+  el('other').onclick = () => finish(2);
+  function startOver() {
+    selectCase(7);
+    el('try').focus();
+  }
+  el('again').onclick = startOver;
   function view(simple) {
     guided = simple;
     show('story', simple);
@@ -1097,12 +1210,12 @@ function mountDesk() {
   };
   el('back').onclick = () => {
     view(true);
-    selectCase(7);
-    el('watch').focus();
+    startOver();
   };
   el('reset').onclick = reset;
   el('manual').onclick = () => {
     pause();
+    handsOn = false;
     desk.manual();
     render(false);
     text('announce', 'New simulation from the first call. Replay history cleared. You control dispatch.');

@@ -238,7 +238,7 @@ async function suite(browser, width, height, ids) {
       assert.equal(await page.locator('button.primary:visible').count(), 1);
       assert.equal(await available('scenario'), false);
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'watch');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'try');
       const visible = async id => {
         const box = await control(id).boundingBox();
         assert(box && box.y >= 0 && box.y + box.height <= height, `${id} not in view`);
@@ -246,6 +246,30 @@ async function suite(browser, width, height, ids) {
       await visible('watch');
       const steps = page.locator('#steps li');
       const opening = await steps.allInnerTexts();
+      await visible('try');
+      await press('try');
+      const state = async (name, attempts) => {
+        const m = await measure(page);
+        assert.deepEqual([m.state, m.tasks, m.attempts, m.running], [name, '1', String(attempts), 'false']);
+        assert.deepEqual(m.clipped, []);
+        await visible('try');
+      };
+      await state('awaiting_review', 0);
+      assert.match(await control('why').innerText(), /callback list/i);
+      assert.equal(await control('try').innerText(), 'Approve this draft');
+      assert.match(await control('example').innerText(), /repair quote/);
+      await press('try');
+      await state('approved', 0);
+      await press('other');
+      await state('sent', 1);
+      assert.match(await control('story').innerText(), /delivery.*not verified/i);
+      await press('try');
+      await state('booked', 0);
+      assert.match(await control('why').innerText(), /booking confirmation.*caller/i);
+      await press('try');
+      await state('sent', 1);
+      await press('again');
+      await idle();
       assert.doesNotMatch(first, /callback list|Approve this draft|booking confirmation/i);
       await press('watch');
       await press('watch');

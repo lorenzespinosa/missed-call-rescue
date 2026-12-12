@@ -21,29 +21,48 @@
   <main class="width" data-mode="replay" data-running="false" data-state="idle" data-tasks="0" data-attempts="0">
     <noscript>Turn on JavaScript to replay the fictional calls. Nothing is sent.</noscript>
     <section class="sheet" id="story" aria-labelledby="headline" hidden>
-      <div>
-        <p class="call"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5h5M5 3l7 7 6-6M2 18q10-10 20 0l-3 3-4-3v-2H9v2l-4 3z"/></svg> Repair shop · Quote request</p>
-        <div class="scene">
-          <h1 id="headline">You missed a call.</h1>
-          <p id="why"></p>
-        </div>
-        <div class="actions">
-          <button class="primary" id="watch" type="button">See what happens</button>
-          <button id="again" type="button" hidden>Replay</button>
-        </div>
+      <div class="scene">
+        <p class="call">Repair shop <span> / </span> Front desk</p>
+        <h1 id="headline"></h1>
+        <p id="why"></p>
       </div>
-      <div class="journal">
-        <h2>How it works</h2>
-        <ol id="steps">
-          <li>Remind the team to call back</li>
-          <li>Get the front desk’s approval</li>
-          <li>Check for a booking before texting</li>
-        </ol>
+      <div id="ticket">
+        <div id="ring" aria-hidden="true">
+          <svg viewBox="0 0 420 210" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="214" cy="184" rx="128" ry="8" fill="var(--ink)" stroke="none"/>
+            <path d="M145 63C52 54 106 168 61 143S56 99 79 136S95 173 123 165"/>
+            <path fill="var(--action)" d="M145 76h129l33 83v16q0 9-11 9H124q-11 0-11-9v-16z"/>
+            <path fill="var(--mark)" d="M145 71h130l32 86q2 9-11 9H124q-13 0-11-9z"/>
+            <ellipse cx="210" cy="120" rx="53" ry="37" fill="var(--ink)"/>
+            <g transform="translate(210 116) scale(1 .72)">
+              <circle r="53" fill="var(--white)"/>
+              <circle r="39" stroke-width="13" stroke-dasharray=".2 22"/>
+              <circle r="23" fill="var(--soft)"/>
+            </g>
+            <g id="handset">
+              <path fill="var(--mark)" d="M108 67q-1-27 30-35 74-18 144 0 31 8 30 35l-1 11-54-4-3-18q-44-8-88 0l-3 18-54 4z"/>
+              <path fill="var(--action)" d="M108 68l52-6q9-1 10 14l-66 8q-4-14 4-16zm204 0-52-6q-9-1-10 14l66 8q4-14-4-16z"/>
+              <path stroke="var(--white)" d="M137 42q32-9 60-9"/>
+            </g>
+            <path stroke="var(--action)" stroke-width="5" d="M101 32 89 16M88 45 66 37m256-5 12-16m1 29 22-8m-23 31 15 5"/>
+          </svg>
+        </div>
         <div class="message">
           <strong id="caption"></strong>
           <p id="example"></p>
         </div>
+        <ol id="steps" hidden>
+          <li>Save the callback</li>
+          <li>Review the draft</li>
+          <li>Check the calendar</li>
+        </ol>
         <p id="proof"></p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="try" type="button">Try it yourself</button>
+        <button id="other" type="button" hidden>No booking</button>
+        <button id="watch" type="button">Watch demo</button>
+        <button id="again" type="button" hidden>Start over</button>
       </div>
     </section>
     <button type="button" id="explore" hidden>Explore all scenarios</button>

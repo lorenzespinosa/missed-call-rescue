@@ -12,6 +12,8 @@ This is a simulation with fictional events, one call ID per run and a fixed mess
 
 Open the demo above or download `index.html` and open it in a browser. No sign-in is needed. Choose **See what happens** to follow a missed call. When the customer books, choose **What if they don’t book?** to compare the two outcomes.
 
+The guided demo puts the quote request on the front desk’s callback list. It shows a staff member reviewing the message and choosing **Approve this draft**. A simulated confirmation from the online booking system for that caller cancels the queued text. You can pause at any point.
+
 Choose **Explore all scenarios** for the full callback desk. Use **Step** to inspect one event at a time or pick a case such as **Lost receipt**. **Back to the guided demo** starts over with the booking example.
 
 **New manual review** starts a separate simulation from the first call in the selected case. It does not continue an earlier replay. Edit a fictional message, approve it, then add a booking before dispatch. Editing an approved message requires fresh approval. **Reset** clears the current run.

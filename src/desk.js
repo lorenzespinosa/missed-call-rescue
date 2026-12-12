@@ -82,6 +82,8 @@ function mountDesk() {
   let scenario = cases[0];
   let desk = createDesk(Rescue, scenario.events);
   const template = Rescue.run(['call']).draft;
+  const steps = Array.from(el('steps').children);
+  const prompts = steps.map(step => step.textContent);
   let timer = null;
   let guided = true;
   const symbols = {
@@ -212,11 +214,11 @@ function mountDesk() {
     switch (r.state) {
       case 'idle': return ['You missed a call.', 'A customer wants a repair quote. Your team gets a reminder to call back. If the customer books first, the follow-up text is cancelled.'];
       case 'awaiting_review': return r.timeline.length === 1
-        ? ['One callback reminder.', 'The system adds a task for the front desk and writes a text for staff to review.']
-        : ['No duplicate task.', 'The phone reported the same missed call twice. Your team still gets just one reminder.'];
-      case 'approved': return ['Text approved.', 'The front desk approved the draft. The system checks for a booking before sending it.'];
-      case 'booked': return ['Booked. No text needed.', 'The customer booked online. The system cancelled the text instead of asking when to call back.'];
-      case 'sent': return ['One text attempted.', 'The customer didn’t book. The system tried the approved text once and blocked a repeat. Delivery is not verified.'];
+        ? ['One callback reminder.', '“Call back about the repair quote” appears on the front desk’s callback list.']
+        : ['No duplicate task.', 'The phone reported the same call twice. The team sees just one reminder with a draft text.'];
+      case 'approved': return ['Text approved.', `The front desk reads the text and taps “${el('approve').textContent}”. The system checks for a booking before sending.`];
+      case 'booked': return ['Booked. No text needed.', 'The shop’s calendar sent a booking confirmation for this caller. The system cancelled the follow-up text.'];
+      case 'sent': return ['One text attempted.', 'No booking confirmation came in for this caller. The system tried the text once and blocked a repeat. Delivery is not verified.'];
       default: return decision(r, false);
     }
   }
@@ -226,10 +228,18 @@ function mountDesk() {
     text('headline', headline);
     text('why', why);
     const booked = r.state === 'booked';
-    const progress = [r.saved_tasks, r.timeline.some(e => e.event === 'approve'), booked || r.mock_message_attempts];
-    Array.from(el('steps').children).forEach((li, i) => li.classList.toggle('done', Boolean(progress[i])));
+    const completed = [
+      r.saved_tasks && 'Front desk callback list: repair quote',
+      r.timeline.some(e => e.event === 'approve') && 'Staff reviewed and approved the draft',
+      booked ? 'Online booking confirmed. Text cancelled.' : r.mock_message_attempts && 'No booking. One text attempted.'
+    ];
+    steps.forEach((step, i) => {
+      step.textContent = completed[i] || prompts[i];
+      step.classList.toggle('done', Boolean(completed[i]));
+    });
     text('example', template);
-    text('caption', booked ? 'Cancelled before sending' : r.mock_message_attempts ? 'Simulated text' : 'Draft for the customer');
+    const caption = r.state === 'approved' ? 'Approved by the front desk' : 'Draft for the customer';
+    text('caption', booked ? 'Cancelled before sending' : r.mock_message_attempts ? 'Simulated text' : caption);
     text('proof', desk.done ? el('counts').textContent : '');
     const next = booked ? 'What if they don’t book?' : 'What if they book first?';
     const playback = timer !== null ? 'Pause' : 'Resume';
@@ -269,7 +279,7 @@ function mountDesk() {
     // The guided view shows the outcome and its final duplicate check together.
     // The full desk still exposes every event separately.
     if (guided && ['booked', 'sent'].includes(desk.result.state) && scenario.events[desk.result.timeline.length] === 'dispatch') desk.step();
-    if (auto && !desk.done) timer = setTimeout(() => advance(true), guided ? 2400 : 1350);
+    if (auto && !desk.done) timer = setTimeout(() => advance(true), guided ? 4000 : 1350);
     const wasStep = document.activeElement === el('step');
     render();
     if (desk.done && wasStep) el('replay').focus();

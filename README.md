@@ -6,7 +6,7 @@ A repair shop misses a call about a quote. The phone system reports it twice. Th
 
 **No.** In the booking example you get one callback task, one booking and zero text attempts. The history shows why the approved message was cancelled.
 
-This is a simulation with fictional events, one call ID per run and a fixed message template. It runs in your browser and works offline when downloaded. It never sends a text or connects to a customer account. Use fictional details only. A mock receipt is not proof of delivery.
+This is a simulation with fictional events, one call ID per run and a fixed message template. It runs in your browser and works offline when downloaded. It never sends a text or connects to a customer account. Use fictional details only. A mock receipt is not proof of delivery. The hosted page shares only the light or dark theme with the portfolio. The downloaded page works without browser storage.
 
 ## Open the callback desk
 

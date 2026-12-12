@@ -892,14 +892,21 @@ function mountDesk() {
 }
 </script>
 <script>
+const root = document.documentElement;
 const theme = document.getElementById('theme-toggle');
+const hosted = location.protocol.startsWith('http');
 function setTheme(dark) {
-document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+root.dataset.theme = dark ? 'dark' : 'light';
 theme.setAttribute('aria-pressed', String(dark));
 }
-setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
-theme.onclick = () => setTheme(theme.getAttribute('aria-pressed') !== 'true');
-if (location.protocol === 'file:') {
+let saved;
+try { if (hosted) saved = localStorage.getItem('theme'); } catch {}
+setTheme(saved === 'dark' || saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+theme.onclick = () => {
+setTheme(root.dataset.theme !== 'dark');
+try { if (hosted) localStorage.setItem('theme', root.dataset.theme); } catch {}
+};
+if (!hosted) {
 document.querySelector('.wordmark').removeAttribute('href');
 document.querySelectorAll('nav a[href]').forEach(link => link.hidden = true);
 }

@@ -90,7 +90,9 @@ test('one deterministic offline file embeds the engine verbatim and only the cas
   const data = JSON.parse(html.match(/<script type="application\/json" id="cases">(.*?)<\/script>/)[1]);
   assert.deepEqual(data.map(c => c.id).slice(0, 3), [7, 2, 11]);
   assert.deepEqual(data.sort((a, b) => a.id - b.id), cases.map(({id, events}) => ({id, events})));
-  assert.doesNotMatch(html, /operator_view|accepted|expect\W|https?:|\bsrc=|@import|fetch\(|localStorage|sessionStorage|XMLHttpRequest/i);
+  // The hosted page shares only the portfolio palette. Never persist demo data.
+  const body = html.replace("localStorage.getItem('theme')", '').replace("localStorage.setItem('theme', root.dataset.theme)", '');
+  assert.doesNotMatch(body, /operator_view|accepted|expect\W|https?:|\bsrc=|@import|fetch\(|localStorage|sessionStorage|XMLHttpRequest/i);
   assert.match(html, /default-src 'none'/);
   for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(source);
 });
@@ -118,4 +120,36 @@ test('the standalone project has one page title, unique controls and a local the
   assert.ok(ids.includes('theme-toggle'));
   assert.match(html, /href="\/projects\/"/);
   assert.match(html, /prefers-color-scheme: dark/);
+});
+test('only the hosted theme switch uses the portfolio preference', () => {
+  const html = read('index.html');
+  const script = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), m => m[1]).at(-1);
+  for (const [protocol, saved, expected] of [
+    ['https:', 'dark', 'dark'], ['https:', 'other', 'light'], ['https:', null, 'light'],
+    ['file:', 'dark', 'light'], ['https:', 'denied', 'light']
+  ]) {
+    const button = {setAttribute() {}};
+    const root = {dataset: {}};
+    const calls = [];
+    let accesses = 0;
+    vm.runInNewContext(script, {
+      document: {documentElement: root, getElementById: () => button,
+        querySelector: () => ({removeAttribute() {}}), querySelectorAll: () => []},
+      location: {protocol}, matchMedia: () => ({matches: false}),
+      get localStorage() {
+        accesses++;
+        if (saved === 'denied') throw Error('Storage disabled');
+        return {
+          getItem(key) { calls.push(['read', key]); return saved; },
+          setItem(key, value) { calls.push(['write', key, value]); }
+        };
+      }
+    });
+    assert.equal(root.dataset.theme, expected);
+    const next = expected === 'dark' ? 'light' : 'dark';
+    button.onclick();
+    assert.equal(root.dataset.theme, next);
+    if (protocol === 'file:') assert.equal(accesses, 0);
+    assert.deepEqual(calls, protocol === 'file:' || saved === 'denied' ? [] : [['read', 'theme'], ['write', 'theme', next]]);
+  }
 });

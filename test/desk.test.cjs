@@ -91,7 +91,8 @@ test('one deterministic offline file embeds the engine verbatim and only the cas
   assert.deepEqual(data.map(c => c.id).slice(0, 3), [7, 2, 11]);
   assert.deepEqual(data.sort((a, b) => a.id - b.id), cases.map(({id, events}) => ({id, events})));
   // The hosted page shares only the portfolio palette. Never persist demo data.
-  const body = html.replace("localStorage.getItem('theme')", '').replace("localStorage.setItem('theme', root.dataset.theme)", '');
+  const body = html.replace("localStorage.getItem('theme')", '').replace("localStorage.setItem('theme', root.dataset.theme)", '')
+    .replace('<a href="https://github.com/lorenzespinosa/missed-call-rescue">', '');
   assert.doesNotMatch(body, /operator_view|accepted|expect\W|https?:|\bsrc=|@import|fetch\(|localStorage|sessionStorage|XMLHttpRequest/i);
   assert.match(html, /default-src 'none'/);
   for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(source);
@@ -119,6 +120,9 @@ test('the standalone project has one page title, unique controls and a local the
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes('theme-toggle'));
   assert.match(html, /href="\/projects\/"/);
+  const [, next] = html.match(/<nav id="next"[^>]* hidden>([\s\S]*?)<\/nav>/);
+  assert.match(next, /href="\/#contact"/);
+  assert.match(next, /href="https:\/\/github\.com\/lorenzespinosa\/missed-call-rescue"/);
   assert.match(html, /prefers-color-scheme: dark/);
 });
 test('only the hosted theme switch uses the portfolio preference', () => {

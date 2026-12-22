@@ -234,6 +234,9 @@ footer p { font-size: .9375rem; }
 #why { max-width: 42ch; font-size: clamp(1.125rem, 1.6vw, 1.4rem); color: var(--secondary); text-wrap: pretty; }
 #story .actions { margin: 26px 0 8px; gap: 6px 12px; align-self: start; }
 #story .primary { min-height: 52px; padding-inline: 24px; font-size: 1.0625rem; }
+#next { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 22px; }
+@media (min-width: 960px) { #story .actions { position: relative; } #next { position: absolute; top: 100%; white-space: nowrap; } }
+#next a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--action); text-underline-offset: .25em; }
 #try.primary::after { content: '→' / ''; font-size: 1.25rem; }
 #watch:not(.primary), #other { border-color: var(--strong); padding-inline: 19px; min-height: 52px; }
 #watch:not(.primary)::before { content: ''; border: 6px solid transparent; border-right: none; border-left: 10px solid; }
@@ -328,8 +331,8 @@ footer p { font-size: .9375rem; }
   :root { --rail: 40px; --space: 8px; }
   .mast { min-height: 60px; gap: 10px; }
   .mast .wordmark { font-size: 1.0625rem; gap: 6px; }
-  .mast .contact { display: none; }
-  #projects { font-size: .9375rem; }
+  .mast .contact { padding-inline: 16px; font-size: .9375rem; }
+  #projects { display: none; }
   #story { padding-top: 20px; gap: 16px; }
   #ring svg { max-height: min(16vh, 120px); }
   #story .actions #again { padding-inline: 6px; }

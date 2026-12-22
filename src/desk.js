@@ -259,6 +259,7 @@ function mountDesk() {
     el('watch').classList.toggle('primary', !idle && !handsOn);
     text('watch', idle ? 'Watch demo' : desk.done ? next : timer !== null ? 'Pause' : 'Resume');
     show('again', !idle);
+    show('next', desk.done);
     text('announce', `${title} ${accent} ${why}`);
   }
 

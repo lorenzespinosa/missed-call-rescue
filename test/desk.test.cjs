@@ -92,7 +92,11 @@ test('one deterministic offline file embeds the engine verbatim and only the cas
   assert.deepEqual(data.sort((a, b) => a.id - b.id), cases.map(({id, events}) => ({id, events})));
   // The hosted page shares only the portfolio palette. Never persist demo data.
   const body = html.replace("localStorage.getItem('theme')", '').replace("localStorage.setItem('theme', root.dataset.theme)", '')
-    .replace('<a href="https://github.com/lorenzespinosa/missed-call-rescue">', '');
+    .replace('<a href="https://github.com/lorenzespinosa/missed-call-rescue">', '')
+    // Search and share tags: text for crawlers, a browser never loads them.
+    .replace('<link rel="canonical" href="https://lorenzespinosa.com/missed-call-rescue/">', '')
+    .replace('<meta property="og:url" content="https://lorenzespinosa.com/missed-call-rescue/">', '')
+    .replace('<meta property="og:image" content="https://lorenzespinosa.com/og/home.jpg">', '');
   assert.doesNotMatch(body, /operator_view|accepted|expect\W|https?:|\bsrc=|@import|fetch\(|localStorage|sessionStorage|XMLHttpRequest/i);
   assert.match(html, /default-src 'none'/);
   for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(source);

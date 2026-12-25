@@ -96,7 +96,8 @@ test('one deterministic offline file embeds the engine verbatim and only the cas
     // Search and share tags: text for crawlers, a browser never loads them.
     .replace('<link rel="canonical" href="https://lorenzespinosa.com/missed-call-rescue/">', '')
     .replace('<meta property="og:url" content="https://lorenzespinosa.com/missed-call-rescue/">', '')
-    .replace('<meta property="og:image" content="https://lorenzespinosa.com/og/home.jpg">', '');
+    .replace('<meta property="og:image" content="https://lorenzespinosa.com/og/home.jpg">', '')
+    .replace(/<script type="application\/ld\+json">[^<]*<\/script>/, '');
   assert.doesNotMatch(body, /operator_view|accepted|expect\W|https?:|\bsrc=|@import|fetch\(|localStorage|sessionStorage|XMLHttpRequest/i);
   assert.match(html, /default-src 'none'/);
   for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(source);

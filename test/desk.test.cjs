@@ -92,7 +92,6 @@ test('one deterministic offline file embeds the engine verbatim and only the cas
   assert.deepEqual(data.sort((a, b) => a.id - b.id), cases.map(({id, events}) => ({id, events})));
   // The hosted page shares only the portfolio palette. Never persist demo data.
   const body = html.replace("localStorage.getItem('theme')", '').replace("localStorage.setItem('theme', root.dataset.theme)", '')
-    .replace('<a href="https://github.com/lorenzespinosa/missed-call-rescue">', '')
     // Search and share tags: text for crawlers, a browser never loads them.
     .replace('<link rel="canonical" href="https://lorenzespinosa.com/missed-call-rescue/">', '')
     .replace('<meta property="og:url" content="https://lorenzespinosa.com/missed-call-rescue/">', '')
@@ -127,7 +126,7 @@ test('the standalone project has one page title, unique controls and a local the
   assert.match(html, /href="\/projects\/"/);
   const [, next] = html.match(/<nav id="next"[^>]* hidden>([\s\S]*?)<\/nav>/);
   assert.match(next, /href="\/#contact"/);
-  assert.match(next, /href="https:\/\/github\.com\/lorenzespinosa\/missed-call-rescue"/);
+  assert.doesNotMatch(next, /github/i);
   assert.match(html, /prefers-color-scheme: dark/);
 });
 test('only the hosted theme switch uses the portfolio preference', () => {
